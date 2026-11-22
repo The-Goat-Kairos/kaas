@@ -1,0 +1,420 @@
+\ProvidesPackage{semantics}[2026/11/20 v1.1]
+
+\usepackage{mycommands} % All of my commands
+\usepackage{prooftree} % Needed for drawing prooftrees
+
+
+% Semantics and Correctness (By Engelbert Hubbers)
+% Language Names
+\newcommand{\mjava}{{\bf Java}\xspace}
+\newcommand{\mwhile}{{\bf While}\xspace}
+\newcommand{\mwhileplus}{{\bf While}$^{+}$\xspace}
+\newcommand{\mwhilestar}{{\bf While}$^{\star}$\xspace}
+\newcommand{\mblock}{{\bf Block}\xspace}
+\newcommand{\mproc}{{\bf Proc}\xspace}
+
+
+% Other; Things that I need
+\newcommand{\true}{\mbox{\texttt{true}}\xspace}
+\newcommand{\false}{\mbox{\texttt{false}}\xspace}
+\newcommand{\tr}{\mbox{\textbf{tt}}\xspace}
+\newcommand{\fa}{\mbox{\textbf{ff}}\xspace}
+\newcommand{\integer}[1]{\textbf{#1}\xspace}
+\newcommand{\syntax}[1]{\left\llbracket #1 \right\rrbracket}
+\newcommand{\syntaxDef}[2]{\ensuremath{#1 \; ::= \q #2}}
+\newcommand{\alt}{\;\mid\;}
+\newcommand{\exception}{\ensuremath{\ell}}
+\newcommand{\flagbreak}{\ensuremath{{\color{black}\bullet}}}
+\newcommand{\flagnobreak}{\ensuremath{{\color{black}\circ}}}
+\newcommand{\flagfail}{\ensuremath{\flagbreak}}
+\newcommand{\flagnofail}{\ensuremath{\flagnobreak}}
+\newcommand{\flagnothrow}{\ensuremath{\color{black}\square}}
+\newcommand{\noLab}{\set{\flagnothrow} \cup \Lab}
+\newcommand{\configuration}{\ensuremath{\gamma}}
+
+% States
+\newcommand{\conf}[2]{\ensuremath{\left\langle #1, #2 \right\rangle}}
+\newcommand{\confIII}[3]{\ensuremath{\langle{#1},{#2},{#3}\rangle}}
+\newcommand{\confIV}[4]{\ensuremath{\langle{#1},{#2},{#3},{#4}\rangle}}
+
+\newcommand{\nstrans}[3]{\ensuremath{\conf{#1}{#2} \rightarrow {#3}}}
+\newcommand{\nstransIII}[4]{\ensuremath{\confIII{#1}{#2}{3} \rightarrow {#4}}}
+\newcommand{\nstransIV}[5]{\ensuremath{\conf{#1}{#2}{#3}{#4} \rightarrow {#5}}}
+\newcommand{\nstranstuple}[4]{\ensuremath{\conf{#1}{#2} \rightarrow {(#3, #4)}}}
+
+
+\newcommand{\nswhile}[1]{\ensuremath{\nstrans{\code{while b do S}}{n}{#1}}}
+\newcommand{\nswhileII}[2]{\ensuremath{\nstrans{\code{while b do S}}{#1}{#2}}}
+
+\newcommand{\nstransbr}[3]{\ensuremath{\conf{#1}{#2} \rightarrow {(#3, \flagbreak)}}}
+\newcommand{\nstransnbr}[3]{\ensuremath{\conf{#1}{#2} \rightarrow {(#3, \flagnobreak)}}}
+\newcommand{\nstransconf}[3]{\ensuremath{\conf{#1}{#2} \rightarrow \configuration}}
+
+% Structural Operation Semantics
+% <S, s> => gamma
+\newcommand{\sostransIII}[3]{\ensuremath{\conf{#1}{#2} \Rightarrow {#3}}}
+% <S, s> => <S', s'>
+\newcommand{\sostransIV}[4]{\ensuremath{\conf{#1}{#2} \Rightarrow \conf{#3}{#4}}}
+% <S, s> =>^k gamma
+\newcommand{\sostransIIIk}[4]{\ensuremath{\conf{#1}{#2} \Rightarrow^{#4} {#3}}}
+% <S, s> =>^k <S', s'>
+\newcommand{\sostransIVk}[5]{\ensuremath{\conf{#1}{#2} \Rightarrow^{#5} \conf{#3}{#4}}}
+% <S, s> =>^* gamma
+\newcommand{\sostransIIIstar}[3]{\sostransIIIk{#1}{#2}{#3}{*}}
+% <S, s> =>^* <S', s'>
+\newcommand{\sostransIVstar}[4]{\sostransIVk{#1}{#2}{#3}{#4}{*}}
+
+% Syntax Evaluations
+\newcommand{\Aexpr}[1]{\ensuremath{\mathcal{A}\syntax{#1}}}
+\newcommand{\Aeval}[2]{\ensuremath{\Aexpr{#1}#2}} % Aeval{Syntax}{State}
+\newcommand{\Bexpr}[1]{\ensuremath{\mathcal{B}\syntax{#1}}}
+\newcommand{\Beval}[2]{\ensuremath{\Bexpr{#1}#2}} % Beval{Syntax}{State}
+\newcommand{\Nexpr}[1]{\ensuremath{\mathcal{N}\syntax{#1}}}
+
+% Variable Substitution in State
+\newcommand{\substitute}[1]{\ensuremath{\left[ #1 \right]}}
+\newcommand{\ssubsCont}[2]{\ensuremath{\substitute{#1 \mapsto #2}}}
+\newcommand{\ssubs}[3]{\ensuremath{{#1}\substitute{#2 \mapsto #3}}}
+% ssubsAcont : [#2 -> A[[#3]] #1 ]
+%            : [y  -> A[[a_0]] s ]
+\newcommand{\ssubsAcont}[3]{\ensuremath{\substitute{{#2} \mapsto \Aeval{#3}{#1}}}}
+\newcommand{\ssubsBcont}[3]{\ensuremath{\substitute{{#2} \mapsto \Beval{#3}{#1}}}}
+% ssubsA     : #1[#2 -> A[[#3 ]] #1 ]
+%            :  s[y  -> A[[a_0]] s  ]
+\newcommand{\ssubsA}[3]{\ensuremath{{#1}\ssubsAcont{#1}{#2}{#3}}}
+\newcommand{\ssubsB}[3]{\ensuremath{{#1}\ssubsBcont{#1}{#2}{#3}}}
+\newcommand{\bracketssubsA}[3]{\left( \ssubsA{#1}{#2}{#3} \right)}
+\newcommand{\bracketssubsB}[3]{\left( \ssubsB{#1}{#2}{#3} \right)}
+
+
+% Types
+\newcommand{\Num}{\textbf{Num}\xspace}
+\newcommand{\Stm}{\textbf{Stm}\xspace}
+\renewcommand{\State}{\textbf{State}\xspace}
+\newcommand{\Decv}{\textbf{Dec}$_{\scriptsize\mbox{V}}$\xspace}
+\newcommand{\Decp}{\textbf{Dec}$_{\scriptsize\mbox{P}}$\xspace}
+\newcommand{\Pname}{\textbf{Pname}\xspace}
+\newcommand{\Lab}{\textbf{Lab}\xspace}
+\newcommand{\SLab}{\textbf{LABELS}\xspace}
+\newcommand{\Var}{\textbf{Var}\xspace}
+\newcommand{\Env}{\textbf{Env}\xspace}
+\newcommand{\Tree}{\textbf{Tree}\xspace}
+\newcommand{\Aexp}{\textbf{Aexp}\xspace}
+\newcommand{\Aexpf}{\ensuremath{\mathcal{A}}\xspace}
+\newcommand{\Bexp}{\textbf{Bexp}\xspace}
+\newcommand{\Bexpf}{\ensuremath{\mathcal{B}}\xspace}
+\newcommand{\T}{\textbf{T}\xspace}
+\newcommand{\Z}{\textbf{Z}\xspace}
+\newcommand{\metabreak}{\ensuremath{B}}
+\newcommand{\metabreakprime}{\ensuremath{\metabreak'}}
+\newcommand{\metacont}{\ensuremath{C}}
+\newcommand{\metacontprime}{\ensuremath{\metacont'}}
+\newcommand{\metathrow}{\ensuremath{L}}
+\newcommand{\metathrowprime}{\ensuremath{\metathrow'}}
+
+\newcommand{\stt}{\mbox{\bfseries tt}} % Used for the derivation rules
+\newcommand{\sff}{\mbox{\bfseries ff}} % Used for the derivation rules
+
+
+% Syntax
+% Standard While Statements
+\newcommand{\mtt}[1]{\texttt{\mbox{#1}}} % texttt family box so it won't break across lines
+
+\newcommand{\sass}[2]{#1:=#2}
+\newcommand{\sskip}{\mtt{skip}}
+\newcommand{\sbreak}{\mtt{break}}
+\newcommand{\scontinue}{\mtt{continue}}
+\newcommand{\scomp}[2]{{#1}\mtt{;~}{#2}}
+\newcommand{\sifthenelse}[3]{\mtt{if~}{#1}\mtt{~then~}{#2}\mtt{~else~}{#3}}
+\newcommand{\swhilesimple}{\mtt{while}}
+\newcommand{\swhile}[2]{\mtt{while~}{#1}\mtt{~do~}{#2}}
+\newcommand{\swhilenodo}[1]{\mtt{while~}{#1}}
+\newcommand{\srepeatuntil}[2]{\mtt{repeat~}{#1}\mtt{~until~}{#2}}
+\newcommand{\sdo}[1]{\mtt{do~}{#1}}
+\newcommand{\strycatch}[3]{\mtt{try~}{#1}\mtt{~catch~}{#2}\mtt{:}{#3}}
+\newcommand{\sthrow}[1]{\mtt{throw~}{#1}}
+\newcommand{\stry}{\mtt{try}}
+\newcommand{\strycatchsimple}{\mtt{try}-\mtt{catch}}
+\newcommand{\sthrowsimple}{\mtt{throw}}
+\newcommand{\scatch}{\mtt{catch}}
+\newcommand{\sfail}{\mtt{fail}}
+\newcommand{\stransaction}[1]{\mtt{transaction~}{#1}\mtt{~end}}
+\newcommand{\stransactionsimple}{\mtt{transaction}}
+
+% Standard While Arithmetic Expressions
+\newcommand{\anum}{\mtt{n}}
+\newcommand{\avar}{x}
+\newcommand{\aplus}[2]{#1 + #2}
+\newcommand{\atimes}[2]{#1 \filledstar 2}
+\newcommand{\aminus}[2]{#1 - #2}
+
+% Standard While Boolean Expressions
+\newcommand{\btrue}{\true}
+\newcommand{\bfalse}{\false}
+\newcommand{\beq}[2]{#1 = #2}
+\newcommand{\bleq}[2]{\ensuremath{#1 \leqslant #2}}
+\newcommand{\bneg}[1]{\neg #1}
+\newcommand{\band}[2]{#1 \land #2}
+% While+ (boolean plus)
+\newcommand{\bpand}[2]{#1 \code{ \&\& } #2}
+\newcommand{\bpor}[2]{#1 \code{ || } #2}
+
+
+% Standard While natural semantics
+% rname(III): [rule_{ns}^{tt/ff}] but mboxed to stay on one line
+\newcommand{\rname}[2]{\ensuremath{\left[\mbox{#1}_{\mbox{#2}}\right]}}
+\newcommand{\rnameIII}[3]{\ensuremath{\left[\mbox{#1}_{\mbox{#2}}^{#3}\right]}}
+
+
+\newcommand{\rnsunknown}{\left[ \mbox{\dots} \right]}
+\newcommand{\rnsass}{\rname{ass}{ns}}
+\newcommand{\rnsskip}{\rname{skip}{ns}}
+\newcommand{\rnscomp}{\rname{comp}{ns}}
+\newcommand{\rnsiftt}{\rnameIII{if}{ns}{\stt}}
+\newcommand{\rnsifff}{\rnameIII{if}{ns}{\sff}}
+\newcommand{\rnswhileff}{\rnameIII{while}{ns}{\sff}}
+\newcommand{\rnswhilett}{\rnameIII{while}{ns}{\stt}}
+\newcommand{\rnsrepeatuntilff}{\rnameIII{repeat-until}{ns}{\sff}}
+\newcommand{\rnsrepeatuntiltt}{\rnameIII{repeat-until}{ns}{\stt}}
+\newcommand{\rnsfortodoleq}{\rnameIII{for-to-do}{ns}{\mbox{\textbf{leq}}}}
+\newcommand{\rnsfortodogt}{\rnameIII{for-to-do}{ns}{\mbox{\bfseries gt}}}
+
+% Extended Natural Semantics
+\newcommand{\rnscompbr}{\rnameIII{comp}{ns}{\flagbreak}}
+\newcommand{\rnscompnbr}{\rnameIII{comp}{ns}{\flagnobreak}}
+\newcommand{\rnswhilettnbr}{\rnameIII{while}{ns}{\stt \flagnobreak}}
+\newcommand{\rnswhilettbr}{\rnameIII{while}{ns}{\stt \flagbreak}}
+\newcommand{\rnsbreak}{\rname{break}{ns}}
+\newcommand{\rnscontinue}{\rname{continue}{ns}}
+\newcommand{\rnsthrow}{\rname{throw}{ns}}
+
+\newcommand{\rnstrycatchnormal}{\rnameIII{try-catch}{ns}{\flagnothrow}}
+\newcommand{\rnstrycatchmatch}{\rnameIII{try-catch}{ns}{\exception}}
+\newcommand{\rnstrycatchnomatch}{\rnameIII{try-catch}{ns}{\exception'}}
+\newcommand{\rnscompnormal}{\rnameIII{comp}{ns}{\flagnothrow}}
+\newcommand{\rnscompexception}{\rnameIII{comp}{ns}{\exception}}
+\newcommand{\rnswhilettexception}{\rnameIII{while}{ns}{\tr,\exception}}
+\newcommand{\rnswhilettnoexception}{\rnameIII{while}{ns}{\tr,\flagnothrow}}
+
+% Structural Operational Semantics
+\newcommand{\rsosunknown}{\left[ \mbox{\dots} \right]}
+\newcommand{\sosass}{\rname{ass}{sos}}
+\newcommand{\rsosskip}{\rname{skip}{sos}}
+\newcommand{\rsoscompone}{\rnameIII{comp}{sos}{1}}
+\newcommand{\rsoscomptwo}{\rnameIII{comp}{sos}{2}}
+\newcommand{\rsosiftt}{\rnameIII{if}{sos}{\stt}}
+\newcommand{\rsosifff}{\rnameIII{if}{sos}{\sff}}
+\newcommand{\rsoswhile}{\rname{while}{sos}}
+\newcommand{\rsosrepeatuntilff}{\rnameIII{repeat-until}{sos}{\sff}}
+\newcommand{\rsosrepeatuntiltt}{\rnameIII{repeat-until}{sos}{\stt}}
+\newcommand{\rsosfortodoleq}{\rnameIII{for-to-do}{sos}{\mbox{\textbf{leq}}}}
+\newcommand{\rsosfortodogt}{\rnameIII{for-to-do}{sos}{\mbox{\bfseries gt}}}
+
+
+% Instant Derivation Trees
+\newcommand{\rulensskip}{%
+    \nstrans{\sskip}{s}{s}
+}
+\newcommand{\rulensass}{%
+    \nstrans{\sass{x}{a}}{s}{\ssubsA{s}{x}{a}}
+}
+
+% Derivation Trees for the break statement
+\newcommand{\rulensbreak}{%
+    \nstransbr{\sbreak}{s}{s}
+}
+
+\newcommand{\rulenscompbr}{
+\begin{prooftree}
+    \nstransbr{S_1}{s}{s'}
+    \justifies
+    \nstransbr{\scomp{S_1}{S_2}}{s}{s'}
+\end{prooftree}
+}
+\newcommand{\rulenscompnbr}{
+\begin{prooftree}
+    \nstransnbr{S_1}{s}{s'}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metabreak}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s''}{\metabreak}
+\end{prooftree}
+}
+
+\newcommand{\rulenswhilettbr}{
+\begin{prooftree}
+    \nstransbr{S}{s}{s'}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s'}{\flagnobreak}
+\end{prooftree}
+}
+\newcommand{\rulenswhilettnbr}{
+\begin{prooftree}
+    \nstransnbr{S}{s}{s'}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metabreak}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\flagnobreak}
+\end{prooftree}
+}
+
+\newcommand{\rulensifttbr}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\metabreak}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metabreak}
+\end{prooftree}
+}
+\newcommand{\rulensifffbr}{
+\begin{prooftree}
+    \nstranstuple{S_2}{s}{s'}{\metabreak}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metabreak}
+\end{prooftree}
+}
+
+
+% Derivation trees for the continue statement
+\newcommand{\rulenscontinue}{%
+    \nstransbr{\scontinue}{s}{s}
+}
+
+\newcommand{\rulenscompcont}{
+\begin{prooftree}
+    \nstransbr{S_1}{s}{s'}
+    \justifies
+    \nstransbr{\scomp{S_1}{S_2}}{s}{s'}
+\end{prooftree}
+}
+\newcommand{\rulenscompncont}{
+\begin{prooftree}
+    \nstransnbr{S_1}{s}{s'}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metacont}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s''}{\metacont}
+\end{prooftree}
+}
+
+\newcommand{\rulenswhilettcont}{
+\begin{prooftree}
+    \nstransbr{S}{s}{s'}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metacont}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\flagnobreak}
+\end{prooftree}
+}
+\newcommand{\rulenswhilettncont}{
+\begin{prooftree}
+    \nstransnbr{S}{s}{s'}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metacont}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\flagnobreak}
+\end{prooftree}
+}
+
+\newcommand{\rulensifttcont}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\metacont}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metacont}
+\end{prooftree}
+}
+\newcommand{\rulensifffcont}{
+\begin{prooftree}
+    \nstranstuple{S_2}{s}{s'}{\metacont}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metacont}
+\end{prooftree}
+}
+
+
+% Derivation trees for the continue statement
+\newcommand{\rulensthrow}{
+    \nstranstuple{\sthrow{\exception}}{s}{s}{\exception}
+}
+
+\newcommand{\rulenstrycatchnormal}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\flagnothrow}
+    \justifies
+    \nstranstuple{\strycatch{S_1}{\exception}{S_2}}{s}{s'}{\flagnothrow}
+\end{prooftree}
+}
+\newcommand{\rulenstrycatchmatch}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\exception}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metathrow}
+    \justifies
+    \nstranstuple{\strycatch{S_1}{\exception}{S_2}}{s}{s''}{\metathrow}
+\end{prooftree}
+}
+\newcommand{\rulenstrycatchnomatch}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\exception}
+    \justifies
+    \nstranstuple{\strycatch{S_1}{\exception}{S_2}}{s}{s'}{\exception'}
+\end{prooftree}
+}
+
+\newcommand{\rulenscompnormal}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\flagnothrow}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metathrow}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s''}{\metathrow}
+\end{prooftree}
+}
+\newcommand{\rulenscompexception}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\exception}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s'}{\exception}
+\end{prooftree}
+}
+
+\newcommand{\rulenswhilettexception}{
+\begin{prooftree}
+    \nstranstuple{S}{s}{s'}{\exception}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s'}{\exception}
+\end{prooftree}
+}
+\newcommand{\rulenswhilettnoexception}{
+\begin{prooftree}
+    \nstranstuple{S}{s}{s'}{\flagnothrow}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metathrow}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\metathrow}
+\end{prooftree}
+}
+
+\newcommand{\rulensifttexception}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\metathrow}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metathrow}
+\end{prooftree}
+}
+\newcommand{\rulensifffexception}{
+\begin{prooftree}
+    \nstranstuple{S_2}{s}{s'}{\metathrow}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metathrow}
+\end{prooftree}
+}
+
+% Lego blocks!!!
+\newcommand{\legoblockIId}[2][1cm]{%
+    \tdplotsetmaincoords{90}{180}%
+    \begin{tikzpicture}%
+    \brick[frontcolor=rured!25,xshift=1cm,yshift=-0.5cm,scale=0.5]{4}{2}
+    \node[xshift=0cm,yshift=-0.25cm,text width=#1,align=center,shape border rotate=180]{#2};% This is for the 2-d version.
+    \end{tikzpicture}%
+    \vspace*{-0.10cm}%
+}

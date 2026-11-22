@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, bail};
 use dirs::home_dir;
-use std::fs;
+use std::fs::{self, File};
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -17,11 +17,11 @@ pub fn run(
     println!("Starting `kaas init`");
 
     if dirs {
-        create_directories()?;
+        create_directories(dryrun)?;
     }
 
     if submodules {
-        update_submodules()?;
+        update_submodules(dryrun)?;
     }
 
     if installs {
@@ -29,15 +29,15 @@ pub fn run(
         match package_manager {
             PackageManager::Apt => {
                 println!("[INSTALLS] Using `apt` package manager");
-                install_apt_packages()?
+                install_apt_packages(dryrun)?
             }
         }
 
         // This is necessary on some older debian/ubuntu versions
-        setup_bat_symlink()?;
-        install_gf()?;
+        setup_bat_symlink(dryrun)?;
+        install_gf(dryrun)?;
 
-        change_shell()?;
+        change_shell(dryrun)?;
         println!("[INSTALLS] Finished installing packages");
     }
 
@@ -45,22 +45,23 @@ pub fn run(
     Ok(())
 }
 
-fn would(dryrun: bool, msg: &str) {
-    if dryrun {
-        println!("[DRY-RUN] {msg}");
-    }
-}
-
 fn home() -> Result<PathBuf> {
     home_dir().context("[HOME] Could not determine home directory somehow?")
 }
 
-fn create_directories() -> Result<()> {
+fn create_directories(dryrun: bool) -> Result<()> {
     println!("[DIRECTORIES] Creating directories.");
 
     let home = home()?;
 
-    // - Create ~/projects, ~/opt, ~/testing, ~/.local/bin and ~/.config
+    // Create todo.txt
+    if !dryrun {
+        File::create(home.join("todo.txt"))?;
+    } else {
+        println!("[DIRECTORIES] Drymode enabled: File `todo.txt` created");
+    }
+
+    // ~/projects, ~/opt, ~/testing, ~/.local/bin and ~/.config
     let dirs = [
         home.join("projects"),
         home.join("opt"),
@@ -69,16 +70,22 @@ fn create_directories() -> Result<()> {
         home.join(".config"),
     ];
 
+    // Create directories
     for dir in &dirs {
         if !dir.exists() {
-            fs::create_dir_all(dir)
-                .with_context(|| format!("Failed to create `{}`", dir.display()))?;
-            println!("[DIRECTORIES] Created `{}`", dir.display());
+            if !dryrun {
+                fs::create_dir_all(dir)
+                    .with_context(|| format!("Failed to create `{}`", dir.display()))?;
+                println!("[DIRECTORIES] Created `{}`", dir.display());
+            } else {
+                println!("[DIRECTORIES] Dryrun enabled: Created `{}`", dir.display());
+            }
         } else {
             println!("[DIRECTORIES] Directory `{}` already exists", dir.display());
         }
     }
 
+    println!("[DIRECTORIES] Created directories succesfully.");
     Ok(())
 }
 
@@ -108,19 +115,23 @@ fn run_cmd(cmd: &str, arguments: &[&str]) -> Result<()> {
     Ok(())
 }
 
-fn update_submodules() -> Result<()> {
+fn update_submodules(dryrun: bool) -> Result<()> {
     println!("[SUBMODULES] Updating `git` submodules");
 
     // git submodule update --init --recursive
-    run_cmd("git", &["submodule", "update", "--init", "--recursive"])?;
+    if !dryrun {
+        run_cmd("git", &["submodule", "update", "--init", "--recursive"])?;
+    } else {
+        println!("[SUBMODULES] Dryrun enabled: updated git submodules");
+    }
 
     println!("[SUBMODULES] Finished updating `git` submodules");
 
     Ok(())
 }
 
-fn install_apt_packages() -> Result<()> {
-    println!("[APT INSTALLATION] Installing `apt` packages");
+fn install_apt_packages(dryrun: bool) -> Result<()> {
+    println!("[APT] Installing `apt` packages");
 
     // - Download curl, wget, build-essential, jq, fzf, libx11-dev, firefox, discord, tmux, clangd, cmake, mpv, gdb
     let packages = [
@@ -143,22 +154,31 @@ fn install_apt_packages() -> Result<()> {
         "zsh",
     ];
 
-    run_cmd("sudo", &["apt", "update"])?;
-    let mut args = vec!["apt", "install"];
-    args.extend(packages.iter().copied());
-    run_cmd("sudo", &args)?;
+    if !dryrun {
+        run_cmd("sudo", &["apt", "update"])?;
+    } else {
+        println!("[APT] Dryrun enabled: Updating apt: `sudo apt update`");
+    }
+
+    if !dryrun {
+        let mut args = vec!["apt", "install"];
+        args.extend(packages.iter().copied());
+        run_cmd("sudo", &args)?;
+    } else {
+        println!("[APT]: Dryrun enabled: Installing apt packages");
+    }
 
     // Installing Discord & Spotify
     // These use .deb files so I need apt so I can't put them with the otherssssssssss
 
-    install_discord()?;
-    install_spotify()?;
+    install_discord(dryrun)?;
+    install_spotify(dryrun)?;
 
-    println!("[APT INSTALLATION] Finished installing `apt` packages");
+    println!("[APT] Finished installing `apt` packages");
     Ok(())
 }
 
-fn install_discord() -> Result<()> {
+fn install_discord(dryrun: bool) -> Result<()> {
     println!("[DISCORD] Installing `Discord`");
 
     let deb = "/tmp/discord.deb";
@@ -178,14 +198,14 @@ fn install_discord() -> Result<()> {
     Ok(())
 }
 
-fn install_spotify() -> Result<()> {
+fn install_spotify(dryrun: bool) -> Result<()> {
     println!(
         "[SPOTIFY] Look, bud, you're gonna have to install spotify yourself. They change the download link every day. I just can't do it anymore"
     );
     Ok(())
 }
 
-fn setup_bat_symlink() -> Result<()> {
+fn setup_bat_symlink(dryrun: bool) -> Result<()> {
     println!("[BAT] Setting up batcat symlink");
 
     let home = home()?;
@@ -214,7 +234,7 @@ fn setup_bat_symlink() -> Result<()> {
     Ok(())
 }
 
-fn install_gf() -> Result<()> {
+fn install_gf(dryrun: bool) -> Result<()> {
     println!("[GF2] Installing `gf`");
 
     let home = home()?;
@@ -249,14 +269,18 @@ fn install_gf() -> Result<()> {
     let link = home.join(".local/bin/gf");
     if gf2.exists() && !link.exists() {
         symlink(&gf2, &link)?;
-        println!("[GF] Created symlink `{}` -> `{}`", link.display(), gf2.display());
+        println!(
+            "[GF] Created symlink `{}` -> `{}`",
+            link.display(),
+            gf2.display()
+        );
     }
 
     println!("[GF2] Finished installing `gf`");
     Ok(())
 }
 
-fn change_shell() -> Result<()> {
+fn change_shell(dryrun: bool) -> Result<()> {
     println!("[SHELL] Setting `zsh` to be default shell");
 
     let zsh_path = "/usr/bin/zsh"; // TODO: Change this to `which zsh`
