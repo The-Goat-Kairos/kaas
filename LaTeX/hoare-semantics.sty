@@ -89,16 +89,16 @@
   \hoare{#1}{\sskip}{#1}^{\sspace \rpskip}%
 }
 
-% Assignment axiom:  {P[x ↦ A[[a]]]}  x := a  {P}
+% Assignment axiom:  {P[x -> A[[a]]]}  x := a  {P}
 % Usage: \prulepass{P}{x}{a}
 \newcommand{\prulepass}[3]{%
   \hoare{\ssubs{#1}{#2}{\Aexpr{#3}}}{\sass{#2}{#3}}{#1}^{\sspace \rpass}%
 }
 
 % Composition:  
-%   {P} S₁ {Q}     {Q} S₂ {R}
+%   {P} S1 {Q}     {Q} S2 {R}
 %  ─────────────────────────────
-%      {P} S₁ ; S₂ {R}
+%      {P} S1 ; S2 {R}
 % Usage: \prulepcomp{P}{S1}{Q}{S2}{R}
 \newcommand{\prulepcomp}[5]{%
   \begin{prooftree}
@@ -114,9 +114,9 @@
 }
 
 % Conditional:
-%   {B[[b]] ∧ P} S₁ {Q}     {¬B[[b]] ∧ P} S₂ {Q}
+%   {B[[b]] /\ P} S2 {Q}     {~B[[b]] /\ P} S2 {Q}
 %  ─────────────────────────────────────────────
-%           {P} if b then S₁ else S₂ {Q}
+%           {P} if b then S1 else S2 {Q}
 % Usage: \prulepif{P}{b}{S1}{S2}{Q}
 \newcommand{\prulepif}[5]{%
   \begin{prooftree}
@@ -132,9 +132,9 @@
 }
 
 % While:
-%   {B[[b]] ∧ P} S {P}
+%   {B[[b]] /\ P} S {P}
 %  ───────────────────────────────
-%   {P} while b do S {¬B[[b]] ∧ P}
+%   {P} while b do S {~B[[b]] ∧ P}
 % Usage: \prulepwhile{P}{b}{S}
 \newcommand{\prulepwhile}[3]{%
   \begin{prooftree}
@@ -150,7 +150,7 @@
 % Consequence:
 %   {P'} S {Q'}
 %  ─────────────
-%   {P}  S {Q}          (provided P → P' and Q' → Q)
+%   {P}  S {Q}          (provided P => P' and Q' => Q)
 % Usage: \prulepcons{P'}{S}{Q'}{P}{Q}
 \newcommand{\prulepcons}[5]{%
   \begin{prooftree}
