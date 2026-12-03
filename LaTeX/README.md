@@ -8,6 +8,8 @@ well as commands used basically everywhere else.
 ### This is not a fast library! I use a bunch of commands inside a bunch of commands inside a bunch of commands!
 None of this is optimized in any way except readability for me.
 
+---
+
 All of my .sty files include `mycommands.sty` so it's not strictly necessary to
 include it yourself.
 
