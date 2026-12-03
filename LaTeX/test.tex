@@ -1,23 +1,28 @@
-\documentclass[12pt]{article}
+\documentclass{article}
+\usepackage{mycommands} % All of my commands
+\usepackage{all-semantics} % All semantic commands
+\usepackage[left=1cm, right=1cm, top=2.5cm, bottom=2.5cm]{geometry}
 
-\usepackage[a4paper, total={6in, 9in}]{geometry}
-\usepackage[english]{babel}
-\usepackage{mycommands}
-\usepackage{MnSymbol}
-
-\title{Test}
-
-\author{kairos}
+\title{Kairos world incorporated}
+\author{MEEEEEEEE MUAHAHA}
+\date{\today}
 
 \begin{document}
-    \section*{Part A.}
-    \subsection*{The Beginning!}
+\maketitle
+\section*{Part A}
+\subsection*{The Beginning!}
 
-    Are we ready to rumble!!!!!!!!!! \\
+\begin{exercise}[ex:first]
+    Let $x$ be such that \ldots. In that case, it must hold that $y = \ldots$. Q.E.D.
+\end{exercise}
 
-    What is up gamers here is a formula
-    $$Na^+ + Cl^- \rightarrow NaCl$$
+\begin{exerciseenum}[ex:second]
+\item
+    As proven in \ref[ex:first], \ldots.
+\item
+    Given $P$ and $Q$ and the lemma introduced in the previous subexercise, we know \ldots.
+\end{exerciseenum}
 
-
-    testing testin
+\section*{Part B}
+    We can do things in Hoare logic using $\hoare{P}{S}{Q}$ where $S$ is a statement and $P,Q$ are predicates named the precondition and the postcondition respectively.
 \end{document}
