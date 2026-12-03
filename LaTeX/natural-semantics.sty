@@ -1,0 +1,253 @@
+\ProvidesPackage{natural-semantics}[2026/11/20 v1.1]
+
+\RequirePackage{mycommands} % All of my commands
+\RequirePackage{semantics} % All general Semantics
+\RequirePackage{prooftree} % Prooftree library
+
+\newcommand{\nstrans}[3]{\ensuremath{\conf{#1}{#2} \rightarrow {#3}}}
+\newcommand{\nstransIII}[4]{\ensuremath{\confIII{#1}{#2}{3} \rightarrow {#4}}}
+\newcommand{\nstransIV}[5]{\ensuremath{\conf{#1}{#2}{#3}{#4} \rightarrow {#5}}}
+\newcommand{\nstranstuple}[4]{\ensuremath{\conf{#1}{#2} \rightarrow {(#3, #4)}}}
+
+
+% =============================================
+
+
+\newcommand{\nswhile}[1]{\ensuremath{\nstrans{\code{while b do S}}{n}{#1}}}
+\newcommand{\nswhileII}[2]{\ensuremath{\nstrans{\code{while b do S}}{#1}{#2}}}
+
+\newcommand{\nstransbr}[3]{\ensuremath{\conf{#1}{#2} \rightarrow {(#3, \flagbreak)}}}
+\newcommand{\nstransnbr}[3]{\ensuremath{\conf{#1}{#2} \rightarrow {(#3, \flagnobreak)}}}
+\newcommand{\nstransconf}[3]{\ensuremath{\conf{#1}{#2} \rightarrow \configuration}}
+
+\newcommand{\rnsunknown}{\left[ \mbox{\dots} \right]}
+\newcommand{\rnsass}{\rname{ass}{ns}}
+\newcommand{\rnsskip}{\rname{skip}{ns}}
+\newcommand{\rnscomp}{\rname{comp}{ns}}
+\newcommand{\rnsiftt}{\rnameIII{if}{ns}{\stt}}
+\newcommand{\rnsifff}{\rnameIII{if}{ns}{\sff}}
+\newcommand{\rnswhileff}{\rnameIII{while}{ns}{\sff}}
+\newcommand{\rnswhilett}{\rnameIII{while}{ns}{\stt}}
+\newcommand{\rnsrepeatuntilff}{\rnameIII{repeat-until}{ns}{\sff}}
+\newcommand{\rnsrepeatuntiltt}{\rnameIII{repeat-until}{ns}{\stt}}
+\newcommand{\rnsfortodoleq}{\rnameIII{for-to-do}{ns}{\mbox{\textbf{leq}}}}
+\newcommand{\rnsfortodogt}{\rnameIII{for-to-do}{ns}{\mbox{\bfseries gt}}}
+
+% Normal Natural Semantics
+\newcommand{\rnscompbr}{\rnameIII{comp}{ns}{\flagbreak}}
+\newcommand{\rnscompnbr}{\rnameIII{comp}{ns}{\flagnobreak}}
+\newcommand{\rnswhilettnbr}{\rnameIII{while}{ns}{\stt \flagnobreak}}
+\newcommand{\rnswhilettbr}{\rnameIII{while}{ns}{\stt \flagbreak}}
+\newcommand{\rnsbreak}{\rname{break}{ns}}
+\newcommand{\rnscontinue}{\rname{continue}{ns}}
+\newcommand{\rnsthrow}{\rname{throw}{ns}}
+
+% Extended Natural Semantics
+\newcommand{\rnstrycatchnormal}{\rnameIII{try-catch}{ns}{\flagnothrow}}
+\newcommand{\rnstrycatchmatch}{\rnameIII{try-catch}{ns}{\exception}}
+\newcommand{\rnstrycatchnomatch}{\rnameIII{try-catch}{ns}{\exception'}}
+\newcommand{\rnscompnormal}{\rnameIII{comp}{ns}{\flagnothrow}}
+\newcommand{\rnscompexception}{\rnameIII{comp}{ns}{\exception}}
+\newcommand{\rnswhilettexception}{\rnameIII{while}{ns}{\tr,\exception}}
+\newcommand{\rnswhilettnoexception}{\rnameIII{while}{ns}{\tr,\flagnothrow}}
+
+
+% =============================================
+
+
+% Instant Derivation Trees
+\newcommand{\rulensskip}{%
+    \nstrans{\sskip}{s}{s}
+}
+\newcommand{\rulensass}{%
+    \nstrans{\sass{x}{a}}{s}{\ssubsA{s}{x}{a}}
+}
+
+% Derivation Trees for the break statement
+\newcommand{\rulensbreak}{%
+    \nstransbr{\sbreak}{s}{s}
+}
+
+\newcommand{\rulenscompbr}{
+\begin{prooftree}
+    \nstransbr{S_1}{s}{s'}
+    \justifies
+    \nstransbr{\scomp{S_1}{S_2}}{s}{s'}
+\end{prooftree}
+}
+\newcommand{\rulenscompnbr}{
+\begin{prooftree}
+    \nstransnbr{S_1}{s}{s'}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metabreak}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s''}{\metabreak}
+\end{prooftree}
+}
+
+\newcommand{\rulenswhilettbr}{
+\begin{prooftree}
+    \nstransbr{S}{s}{s'}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s'}{\flagnobreak}
+\end{prooftree}
+}
+\newcommand{\rulenswhilettnbr}{
+\begin{prooftree}
+    \nstransnbr{S}{s}{s'}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metabreak}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\flagnobreak}
+\end{prooftree}
+}
+
+\newcommand{\rulensifttbr}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\metabreak}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metabreak}
+\end{prooftree}
+}
+\newcommand{\rulensifffbr}{
+\begin{prooftree}
+    \nstranstuple{S_2}{s}{s'}{\metabreak}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metabreak}
+\end{prooftree}
+}
+
+% Derivation trees for the continue statement
+\newcommand{\rulenscontinue}{%
+    \nstransbr{\scontinue}{s}{s}
+}
+
+\newcommand{\rulenscompcont}{
+\begin{prooftree}
+    \nstransbr{S_1}{s}{s'}
+    \justifies
+    \nstransbr{\scomp{S_1}{S_2}}{s}{s'}
+\end{prooftree}
+}
+\newcommand{\rulenscompncont}{
+\begin{prooftree}
+    \nstransnbr{S_1}{s}{s'}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metacont}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s''}{\metacont}
+\end{prooftree}
+}
+
+\newcommand{\rulenswhilettcont}{
+\begin{prooftree}
+    \nstransbr{S}{s}{s'}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metacont}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\flagnobreak}
+\end{prooftree}
+}
+\newcommand{\rulenswhilettncont}{
+\begin{prooftree}
+    \nstransnbr{S}{s}{s'}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metacont}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\flagnobreak}
+\end{prooftree}
+}
+
+\newcommand{\rulensifttcont}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\metacont}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metacont}
+\end{prooftree}
+}
+\newcommand{\rulensifffcont}{
+\begin{prooftree}
+    \nstranstuple{S_2}{s}{s'}{\metacont}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metacont}
+\end{prooftree}
+}
+
+
+% Derivation trees for the continue statement
+\newcommand{\rulensthrow}{
+    \nstranstuple{\sthrow{\exception}}{s}{s}{\exception}
+}
+
+\newcommand{\rulenstrycatchnormal}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\flagnothrow}
+    \justifies
+    \nstranstuple{\strycatch{S_1}{\exception}{S_2}}{s}{s'}{\flagnothrow}
+\end{prooftree}
+}
+\newcommand{\rulenstrycatchmatch}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\exception}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metathrow}
+    \justifies
+    \nstranstuple{\strycatch{S_1}{\exception}{S_2}}{s}{s''}{\metathrow}
+\end{prooftree}
+}
+\newcommand{\rulenstrycatchnomatch}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\exception}
+    \justifies
+    \nstranstuple{\strycatch{S_1}{\exception}{S_2}}{s}{s'}{\exception'}
+\end{prooftree}
+}
+
+\newcommand{\rulenscompnormal}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\flagnothrow}
+    \q
+    \nstranstuple{S_2}{s'}{s''}{\metathrow}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s''}{\metathrow}
+\end{prooftree}
+}
+\newcommand{\rulenscompexception}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\exception}
+    \justifies
+    \nstranstuple{\scomp{S_1}{S_2}}{s}{s'}{\exception}
+\end{prooftree}
+}
+
+\newcommand{\rulenswhilettexception}{
+\begin{prooftree}
+    \nstranstuple{S}{s}{s'}{\exception}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s'}{\exception}
+\end{prooftree}
+}
+\newcommand{\rulenswhilettnoexception}{
+\begin{prooftree}
+    \nstranstuple{S}{s}{s'}{\flagnothrow}
+    \q
+    \nstranstuple{\swhile{b}{S}}{s'}{s''}{\metathrow}
+    \justifies
+    \nstranstuple{\swhile{b}{S}}{s}{s''}{\metathrow}
+\end{prooftree}
+}
+
+\newcommand{\rulensifttexception}{
+\begin{prooftree}
+    \nstranstuple{S_1}{s}{s'}{\metathrow}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metathrow}
+\end{prooftree}
+}
+\newcommand{\rulensifffexception}{
+\begin{prooftree}
+    \nstranstuple{S_2}{s}{s'}{\metathrow}
+    \justifies
+    \nstranstuple{\sifthenelse{b}{S_1}{S_2}}{s}{s'}{\metathrow}
+\end{prooftree}
+}

@@ -1,0 +1,37 @@
+\ProvidesPackage{structural-operational-semantics}[2026/12/02 v1.4]
+
+\RequirePackage{mycommands} % All of my commands
+\RequirePackage{semantics} % All general Semantics
+\RequirePackage{prooftree} % Prooftree library
+
+% Structural Operational Semantics
+\newcommand{\rsosunknown}{\left[ \mbox{\dots} \right]}
+\newcommand{\sosass}{\rname{ass}{sos}}
+\newcommand{\rsosskip}{\rname{skip}{sos}}
+\newcommand{\rsoscompone}{\rnameIII{comp}{sos}{1}}
+\newcommand{\rsoscomptwo}{\rnameIII{comp}{sos}{2}}
+\newcommand{\rsosiftt}{\rnameIII{if}{sos}{\stt}}
+\newcommand{\rsosifff}{\rnameIII{if}{sos}{\sff}}
+\newcommand{\rsoswhile}{\rname{while}{sos}}
+\newcommand{\rsosrepeatuntil}{\rname{repeat-until}{sos}}
+\newcommand{\rsosfortodoleq}{\rnameIII{for-to-do}{sos}{\mbox{\textbf{leq}}}}
+\newcommand{\rsosfortodogt}{\rnameIII{for-to-do}{sos}{\mbox{\bfseries gt}}}
+\newcommand{\rsosasserttt}{\rnameIII{assert}{sos}{\stt}}
+
+
+% =============================================
+
+
+% Structural Operation Semantics 
+% <S, s> => gamma
+\newcommand{\sostransIII}[3]{\ensuremath{\conf{#1}{#2} \Rightarrow {#3}}}
+% <S, s> => <S', s'>
+\newcommand{\sostransIV}[4]{\ensuremath{\conf{#1}{#2} \Rightarrow \conf{#3}{#4}}}
+% <S, s> =>^k gamma
+\newcommand{\sostransIIIk}[4]{\ensuremath{\conf{#1}{#2} \Rightarrow^{#4} {#3}}}
+% <S, s> =>^k <S', s'>
+\newcommand{\sostransIVk}[5]{\ensuremath{\conf{#1}{#2} \Rightarrow^{#5} \conf{#3}{#4}}}
+% <S, s> =>^* gamma
+\newcommand{\sostransIIIstar}[3]{\sostransIIIk{#1}{#2}{#3}{*}}
+% <S, s> =>^* <S', s'>
+\newcommand{\sostransIVstar}[4]{\sostransIVk{#1}{#2}{#3}{#4}{*}}

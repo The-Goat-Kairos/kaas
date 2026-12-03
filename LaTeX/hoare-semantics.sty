@@ -1,0 +1,164 @@
+\ProvidesPackage{hoare-semantics}[2026/12/02 v1.3]
+
+\RequirePackage{mycommands} % All of my commands
+\RequirePackage{semantics} % All general Semantics
+\RequirePackage{prooftree} % Prooftree library
+
+% Axiomatic Hoare Semantics
+\newcommand{\rpass}{\rname{ass}{p}}
+\newcommand{\rpskip}{\rname{skip}{p}}
+\newcommand{\rpcomp}{\rname{comp}{p}}
+\newcommand{\rpif}{\rname{if}{p}}
+\newcommand{\rpwhile}{\rname{while}{p}}
+\newcommand{\rpcons}{\rname{cons}{p}}
+
+\newcommand{\rpdoone}{\rnameIII{do}{p}{1}}
+\newcommand{\rpdotwo}{\rnameIII{do}{p}{2}}
+\newcommand{\rpdothree}{\rnameIII{do}{p}{3}}
+
+
+\newcommand{\hoare}[3]{\left\{#1\right\}\espace #2 \espace \left\{#3\right\}}
+\newcommand{\psq}[3]{\hoare{#1}{#2}{#3}}
+
+\newcommand{\existshoare}[3]{\vdash_p {\hoare{#1}{#2}{#3}}}
+
+\newcommand{\assertion}[2]{\left\{#1\right\}^{\scriptscriptstyle #2}}
+\newcommand{\rulelabel}[1]{\text{\scriptsize #1}}
+\newcommand{\stmt}[1]{\ensuremath{\text{\ttfamily #1}}}
+
+% =============================================
+
+
+% Standard While Axiomatic Semantics
+% Instant Derivation Trees
+\newcommand{\rulepskip}{%
+	\hoare{P}{\sskip}{P}
+}
+
+\newcommand{\rulepass}{%
+	\hoare{\ssubs{P}{x}{{\cal A}\llbracket{a}\rrbracket}}{\sass{x}{a}}{P}
+}
+
+
+\newcommand{\rulepcomp}{%
+	\begin{prooftree}
+		\hoare{P}{S_1}{Q}%
+		\quad%
+		\hoare{Q}{S_2}{R}%
+		\justifies%
+		\hoare{P}{\scomp{S_1}{S_2}}{R}
+	\end{prooftree}
+}
+
+\newcommand{\rulepif}{%
+	\begin{prooftree}
+		\hoare{{\cal B}\llbracket{b}\rrbracket \land P}{S_1}{Q}%
+		\quad%
+		\hoare{\neg{\cal B}\llbracket{b}\rrbracket \land P}{S_2}{Q}%
+		\justifies%
+		\hoare{P}{\sifthenelse{b}{S_1}{S_2}}{Q}
+	\end{prooftree}
+}
+
+\newcommand{\rulepwhile}{%
+	\begin{prooftree}
+		\hoare{{\cal B}\llbracket{b}\rrbracket \land P}{S}{P}%
+		\justifies%
+		\hoare{P}{\swhile{b}{S}}{\neg{\cal B}\llbracket{b}\rrbracket \land P}
+	\end{prooftree}
+}
+
+\newcommand{\rulepcons}{%
+	\begin{prooftree}
+		\hoare{P'}{S}{Q'}
+		\justifies%
+		\hoare{P}{S}{Q}
+	\end{prooftree}
+}
+\newcommand{\rulepconscond}{%
+	$P \leftrightarrow P'$ and
+	$Q' \leftrightarrow Q$
+}
+
+
+% =============================================
+
+
+% Usage: \prulepskip{P}
+\newcommand{\prulepskip}[1]{%
+  \hoare{#1}{\sskip}{#1}^{\sspace \rpskip}%
+}
+
+% Assignment axiom:  {P[x ↦ A[[a]]]}  x := a  {P}
+% Usage: \prulepass{P}{x}{a}
+\newcommand{\prulepass}[3]{%
+  \hoare{\ssubs{#1}{#2}{\Aexpr{#3}}}{\sass{#2}{#3}}{#1}^{\sspace \rpass}%
+}
+
+% Composition:  
+%   {P} S₁ {Q}     {Q} S₂ {R}
+%  ─────────────────────────────
+%      {P} S₁ ; S₂ {R}
+% Usage: \prulepcomp{P}{S1}{Q}{S2}{R}
+\newcommand{\prulepcomp}[5]{%
+  \begin{prooftree}
+    \hoare{#1}{#2}{#3}%
+    \quad
+    \hoare{#3}{#4}{#5}%
+    \justifies
+    \hoare{#1}{\scomp{#2}{#4}}{#5}%
+    \thickness=0.08em
+    \using
+        \rpcomp
+  \end{prooftree}
+}
+
+% Conditional:
+%   {B[[b]] ∧ P} S₁ {Q}     {¬B[[b]] ∧ P} S₂ {Q}
+%  ─────────────────────────────────────────────
+%           {P} if b then S₁ else S₂ {Q}
+% Usage: \prulepif{P}{b}{S1}{S2}{Q}
+\newcommand{\prulepif}[5]{%
+  \begin{prooftree}
+    \hoare{\Bexpr{#2} \land #1}{#3}{#5}%
+    \quad
+    \hoare{\neg\Bexpr{#2} \land #1}{#4}{#5}%
+    \justifies
+    \hoare{#1}{\sifthenelse{#2}{#3}{#4}}{#5}%
+    \thickness=0.08em
+    \using
+        \rpif
+  \end{prooftree}
+}
+
+% While:
+%   {B[[b]] ∧ P} S {P}
+%  ───────────────────────────────
+%   {P} while b do S {¬B[[b]] ∧ P}
+% Usage: \prulepwhile{P}{b}{S}
+\newcommand{\prulepwhile}[3]{%
+  \begin{prooftree}
+    \hoare{\Bexpr{#2} \land #1}{#3}{#1}%
+    \justifies
+    \hoare{#1}{\swhile{#2}{#3}}{\neg\Bexpr{#2} \land #1}%
+    \thickness=0.08em
+    \using
+        \rpwhile
+  \end{prooftree}
+}
+
+% Consequence:
+%   {P'} S {Q'}
+%  ─────────────
+%   {P}  S {Q}          (provided P → P' and Q' → Q)
+% Usage: \prulepcons{P'}{S}{Q'}{P}{Q}
+\newcommand{\prulepcons}[5]{%
+  \begin{prooftree}
+    \hoare{#1}{#2}{#3}%
+    \justifies
+    \hoare{#4}{#2}{#5}%
+    \thickness=0.08em
+    \using
+        \rpcons
+  \end{prooftree}
+}

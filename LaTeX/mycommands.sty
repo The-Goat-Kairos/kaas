@@ -12,13 +12,16 @@
 \usepackage{MnSymbol}
 \usepackage{booktabs} % For way nicer tables
 
-\RequirePackage{tikz}% For drawing the upside-down trapeziums
-\usetikzlibrary{shapes}% Otherwise tikz doesn't know what a trapezium is
-\RequirePackage{tikzbricks}% For getting the lego bricks
+% I include ams which means I can do \documentclass{amsart} which looks a lot nicer but I think it's a bit much for normal homework
+
+\RequirePackage{tikz} % For drawing the upside-down trapeziums
+\usetikzlibrary{shapes} % Otherwise tikz doesn't know what a trapezium is
+\RequirePackage{tikzbricks} % For getting the lego bricks
 
 \usepackage{xcolor}
 \definecolor{rured}{rgb}{0.8,0.0,0.0}
-\newcommand{\red}[1]{\color{rured}#1\color{black}}
+\newcommand{\red}[1]{\color{rured}#1\color{black}\xspace} % needs xspace to fix some alignment/spacing issues
+\setlength\parindent{0pt}
 
 
 % General Mathematics
@@ -27,6 +30,7 @@
 \newcommand{\setbuild}[2]{\set{{#1}\mid{#2}}}
 \newcommand{\seq}[1]{\left\{{#1}\right\}}
 \newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\bracket}[1]{\ensuremath{\left(#1\right)}}
 
 \newcommand{\TT}{\ensuremath{\mathbb{T}}\xspace}
 \newcommand{\FF}{\ensuremath{\mathbb{F}}\xspace}
@@ -63,8 +67,10 @@
 \newcommand{\Ff}{\ensuremath{\mathrm F}}
 
 \newcommand{\lif}[0]{\ensuremath{\rightarrow}} % This just adds an equivalent for \land and \lor and stuff lol
+\newcommand{\limplies}[0]{\ensuremath{\rightarrow}} % This just adds an equivalent for \land and \lor and stuff lol
 \newcommand{\req}[0]{\ensuremath{\approx}} % This just adds an equivalent for \eq, \leq, \geq for approximately equals (Roughly EQuals)
 
+% So I can properly do `x \equiv y \tmod z` or whatever
 \DeclareMathOperator{\tdiv}{\mbox{div}\xspave}
 \DeclareMathOperator{\tmod}{\mbox{mod}\xspace}
 
@@ -77,17 +83,9 @@
 % General Ease of Use
 \newcommand{\q}{\quad}
 \newcommand{\qq}{\qquad}
+\renewcommand{\sp}{\\[0.25em]}
 \newcommand{\p}{\\[0.5em]}
 \newcommand{\pp}{\\[1em]}
-
-% Homework
-\newcommand{\exercise}[2]{\subsection*{Exercise #1}{#2}}
-\newcommand{\exerciseenum}[2]{
-  \subsection*{Exercise #1}
-  \begin{enumerate}[label=\alph*)]
-    #2
-  \end{enumerate}
-}
 
 % Complexity
 \newcommand{\bigoh}[1]{\ensuremath{\mathcal{O}(#1)}}
@@ -95,3 +93,64 @@
 \newcommand{\bigomega}[1]{\ensuremath{\Omega(#1)}}
 \newcommand{\NP}[0]{\textbf{NP}\xspace}
 \newcommand{\NPH}[0]{\textbf{NPH}\xspace}
+
+
+% Homework
+\newcounter{exercise}
+% \setcounter{exercise}{...} to change initial num
+% \addtocounter{exercise}{...} to add numbers
+\newcommand{\exerciseformat}[1]{Exercise~#1}
+% I'm sure there's some way of using roman numerals or whatever instead using \roman{} and \arabic{} but I can't figure it out
+
+% Exercise heading command
+% label is required
+\newcommand{\autoexercise}[1]{
+	\refstepcounter{exercise}
+	\subsection*{\exerciseformat{\theexercise}}
+	\label{#1}
+}
+
+% Parts list only but does not change the exercise number
+\newlist{exerciseitems}{enumerate}{1}
+\setlist[exerciseitems]{label=\alph*), ref=\alph*}
+% \setlist[exerciseitems]{label=...} to change label
+
+% Exercise heading environment
+% label is optional
+\newenvironment{exercise}[1][]{
+	\refstepcounter{exercise}
+	\subsection*{\exerciseformat{\theexercise}}
+	\if\relax\detokenize{#1}\relax
+	\else
+		\label{#1}
+	\fi
+}{}
+
+% Exerciseenum heading environment
+% label is optional
+\newenvironment{exerciseenum}[1][]{
+	\refstepcounter{exercise}
+	\subsection*{\exerciseformat{\theexercise}}
+	\if\relax\detokenize{#1}\relax
+	\else
+		\label{#1}
+	\fi
+	\begin{exerciseitems}
+}{
+	\end{exerciseitems}
+}
+
+
+% These function like my old exercise commands i.e.
+% \exercise{1}{Let $x, y$ be such that...}
+% \exerciseenum{2}{\item Let $x, y$ be such that...}
+\newcommand{\manualexercise}[2]{
+	\subsection*{\exerciseformat{#1}}
+	#2
+}
+\newcommand{\manualexerciseenum}[2]{
+	\subsection*{\exerciseformat{#1}}
+	\begin{exerciseitems}
+		#2
+	\end{exerciseitems}
+}
