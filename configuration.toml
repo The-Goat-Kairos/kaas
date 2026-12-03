@@ -1,0 +1,14 @@
+[[env]]
+target = "env/.zshrc"
+link_name = "~/.zshrc"
+mode = "copy"
+
+[[env]]
+target = "env/.zsh_profile"
+link_name = "~/.zsh_profile"
+mode = "copy"
+
+[[env]]
+target = "env/.config/nvim"
+link_name = "~/.config/nvim"
+mode = "copy"

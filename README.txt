@@ -25,7 +25,7 @@ Capabilities:
     - Update script that will (kaas update):
         - Sync all of my configuration files, practically mapping ~/kaas/env to ~ and ~/kaas/env/.config to ~/.config et cetera.
         - This should depend on whether I actually made those folders
-        - Use a yaml-like file specifying source, target and mode="copy" or "symlink"
+        - Use a toml-like file specifying source, target and mode="copy" or "symlink"
 
         - kaas env apply         # Propagates my env to their correct locations defined in yaml file
         - kaas env status        # show missing or broken links or files

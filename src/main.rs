@@ -1,9 +1,11 @@
 mod cli;
+mod runner;
+mod env;
 mod init;
 
 use anyhow::Result;
 use clap::Parser;
-use cli::{Cli, Commands, EnvCommands};
+use cli::{Cli, Commands, EnvCommands, NetCommands};
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
@@ -26,7 +28,7 @@ fn main() -> Result<()> {
 
         Commands::Env { action } => match action {
             EnvCommands::Apply => {
-                println!("kaas env apply");
+                env::apply()?;
             }
             EnvCommands::Status => {
                 println!("kaas env status");
@@ -35,6 +37,18 @@ fn main() -> Result<()> {
                 println!("kaas env commit");
             }
         },
+
+        Commands::Music { action } => _ = action,
+
+        Commands::Net { action } => match action {
+            NetCommands::Status => {}
+            NetCommands::Check  => {}
+            NetCommands::Routes => {}
+        },
+
+        Commands::Latex { action } => _ = action,
+
+        Commands::History {} => {}
     }
 
     Ok(())

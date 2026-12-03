@@ -1,4 +1,4 @@
-\ProvidesPackage{semantics}[2026/11/20 v1.1]
+\ProvidesPackage{semantics}[2026/12/03 v1.3]
 
 \usepackage{mycommands} % All of my commands
 \usepackage{prooftree} % Needed for drawing prooftrees
@@ -31,7 +31,7 @@
 % =============================================
 
 
-% Other; Things that I need 
+% Other; Things that I need
 \newcommand{\true}{\mbox{\texttt{true}}\xspace}
 \newcommand{\false}{\mbox{\texttt{false}}\xspace}
 \newcommand{\tr}{\mbox{\textbf{tt}}\xspace}
@@ -84,7 +84,7 @@
 %            : [y  -> A[[a_0]] s ]
 \newcommand{\ssubsAcont}[3]{\ensuremath{\substitute{{#2} \mapsto \Aeval{#3}{#1}}}}
 \newcommand{\ssubsBcont}[3]{\ensuremath{\substitute{{#2} \mapsto \Beval{#3}{#1}}}}
-% ssubsA     : #1[#2 -> A[[#3 ]] #1 ] 
+% ssubsA     : #1[#2 -> A[[#3 ]] #1 ]
 %            :  s[y  -> A[[a_0]] s  ]
 \newcommand{\ssubsA}[3]{\ensuremath{{#1}\ssubsAcont{#1}{#2}{#3}}}
 \newcommand{\ssubsB}[3]{\ensuremath{{#1}\ssubsBcont{#1}{#2}{#3}}}

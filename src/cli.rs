@@ -48,6 +48,26 @@ pub enum Commands {
         action: EnvCommands,
     },
 
+    /// Plays music
+    Music {
+        #[command(subcommand)]
+        action: MusicCommands,
+    },
+
+    /// Manages network information
+    Net {
+        #[command(subcommand)]
+        action: NetCommands,
+    },
+
+    /// Manages LaTeX and style documents
+    Latex {
+        #[command(subcommand)]
+        action: LaTeXCommands,
+    },
+
+    /// Gets the action history of `kaas`
+    History
 
     // There are more commands here later
 }
@@ -66,3 +86,26 @@ pub enum EnvCommands {
     /// Automatically commit all environment changes
     Commit,
 }
+
+#[derive(Subcommand)]
+pub enum MusicCommands {
+    // kaas music
+
+}
+
+#[derive(Subcommand)]
+pub enum NetCommands {
+    Status,
+    Routes,
+    Check,
+}
+
+#[derive(Subcommand)]
+pub enum LaTeXCommands {
+    // kaas latex get <STY FILES> // Defaults to default folder
+    // kaas latex getall
+    // kaas latex status // Lists all current symlinks of the latex files
+    // kaas latex init // Initializes a default tex file and mycommands.sty by default into the
+    // current directory. Option for selecting other sty files?
+}
+
