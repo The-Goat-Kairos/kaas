@@ -1,64 +1,73 @@
-\ProvidesPackage{mycommands}[2026/12/03 v1.6]
+\ProvidesPackage{mycommands}[2026/12/04 v1.8]
 
-\usepackage{enumitem}
-\usepackage{graphicx} % Required for inserting images
-\usepackage{algpseudocode}
-\usepackage{stmaryrd}
-\usepackage{xspace}
-\usepackage{listings}
-\usepackage{amssymb}
-\usepackage{amsmath}
-\usepackage{amsthm}
-\usepackage{MnSymbol}
-\usepackage{booktabs} % For way nicer tables
-
-% I include ams which means I can do \documentclass{amsart} which looks a lot nicer but I think it's a bit much for normal homework
-
+\RequirePackage{enumitem}
+\RequirePackage{graphicx} % Required for inserting images
+\RequirePackage{algpseudocode}
+\RequirePackage{stmaryrd}
+\RequirePackage{xspace}
+\RequirePackage{listings}
+\RequirePackage{amssymb}
+\RequirePackage{amsmath}
+\RequirePackage{mathtools}
+\RequirePackage{amsthm}
+\RequirePackage{dsfont}
+\RequirePackage{booktabs} % For way nicer tables
 \RequirePackage{tikz} % For drawing the upside-down trapeziums
 \usetikzlibrary{shapes} % Otherwise tikz doesn't know what a trapezium is
 \RequirePackage{tikzbricks} % For getting the lego bricks
+\RequirePackage{xcolor} % For colours
 
-\usepackage{xcolor}
+% I include ams which means I can do \documentclass{amsart} which looks a lot nicer but I think it's a bit much for normal homework
+
+% Colours
 \definecolor{rured}{rgb}{0.8,0.0,0.0}
-\newcommand{\red}[1]{\color{rured}#1\color{black}\xspace} % needs xspace to fix some alignment/spacing issues
+\newcommand{\red}[1]{{\color{rured}#1}\xspace} % needs xspace to fix some alignment/spacing issues
 \setlength\parindent{0pt}
 
 
 % General Mathematics
 % Sets
-\newcommand{\set}[1]{\left\{{#1}\right\}}
+\newcommand{\set}[1]{\left\lbrace{#1}\right\rbrace}
 \newcommand{\setbuild}[2]{\set{{#1}\mid{#2}}}
-\newcommand{\seq}[1]{\left\{{#1}\right\}}
+\newcommand{\seq}[1]{\left\lbrace{#1}\right\rbrace}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\bracket}[1]{\ensuremath{\left(#1\right)}}
 
-\newcommand{\TT}{\ensuremath{\mathbb{T}}\xspace}
-\newcommand{\FF}{\ensuremath{\mathbb{F}}\xspace}
-\newcommand{\NN}{\ensuremath{\mathbb{N}}\xspace}
+\newcommand{\NN }{\ensuremath{\mathbb{N}}\xspace}
 \newcommand{\NNp}{\ensuremath{\mathbb{N}^{+}}\xspace}
-\newcommand{\ZZ}{\ensuremath{\mathbb{Z}}\xspace}
+\newcommand{\ZZ }{\ensuremath{\mathbb{Z}}\xspace}
 \newcommand{\ZZp}{\ensuremath{\mathbb{Z}^{+}}\xspace}
 \newcommand{\ZZn}{\ensuremath{\mathbb{Z}^{-}}\xspace}
-\newcommand{\QQ}{\ensuremath{\mathbb{Q}}\xspace}
+\newcommand{\QQ }{\ensuremath{\mathbb{Q}}\xspace}
 \newcommand{\QQp}{\ensuremath{\mathbb{Q}^{+}}\xspace}
 \newcommand{\QQn}{\ensuremath{\mathbb{Q}^{-}}\xspace}
-\newcommand{\RR}{\ensuremath{\mathbb{R}}\xspace}
+\newcommand{\RR }{\ensuremath{\mathbb{R}}\xspace}
 \newcommand{\RRp}{\ensuremath{\mathbb{R}^{+}}\xspace}
 \newcommand{\RRn}{\ensuremath{\mathbb{R}^{-}}\xspace}
-\newcommand{\CC}{\ensuremath{\mathbb{C}}\xspace}
-\newcommand{\EE}{\ensuremath{\mathds{E}}}
-\newcommand{\euclideanplane}{\ensuremath{\EE}}
+\newcommand{\CC }{\ensuremath{\mathbb{C}}\xspace}
+\newcommand{\EE }{\ensuremath{\mathds{E}}\xspace}
+\newcommand{\euclideanplane}{\ensuremath{\EE}\xspace}
 
 % Geometry
-\newcommand{\RRs}{\ensuremath{\mathbb{R}^{2}}}
-\newcommand{\RRc}{\ensuremath{\mathbb{R}^{3}}}
-\newcommand{\projective}{\ensuremath{\mathbb{P} \left( \RRc \right)}}
+\newcommand{\RRs}{\ensuremath{\mathbb{R}^{2}}} % R squared
+\newcommand{\RRc}{\ensuremath{\mathbb{R}^{3}}} % R cubed
+\newcommand{\projective}{\ensuremath{\mathbb{P} \bracket{\RRc}}}
 
-% Functions and operations
-\newcommand{\abs}[1]{\ensuremath{\lvert\, #1 \,\rvert}}
-\newcommand{\floor}[1]{\ensuremath{\left\lfloor\, #1 \,\right\rfloor}}
-\newcommand{\ceil}[1]{\ensuremath{\left\lceil\, #1 \,\right\rceil}}
-\renewcommand{\powerset}[1]{\ensuremath{{\cal P}\left({#1}\right)}}
+% Delimiters, functions and operations
+% We use \lparen and \rparen and \lbrace and \rbrace as named delimiters
+% so LaTeX doesn't get confused when we use { or } or ( or ).
+\DeclarePairedDelimiter{\bracketAuto}{\lparen}{\rparen}
+\DeclarePairedDelimiter{\absAuto}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\floorAuto}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceilAuto}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\normAuto}{\lVert}{\rVert}
+
+\newcommand{\bracket}[1]{\bracketAuto*{#1}}
+\newcommand{\abs}[1]{\absAuto*{#1}}
+\newcommand{\floor}[1]{\floorAuto*{#1}}
+\newcommand{\ceil}[1]{\ceilAuto*{#1}}
+\newcommand{\norm}[1]{\normAuto*{#1}}
+
+\providecommand{\powerset}[1]{\ensuremath{{\cal P}\left({#1}\right)}}
 
 \def\stirling#1#2{\genfrac\{\}{0pt}{}{#1}{#2}}
 \def\binomial#1#2{\genfrac(){0pt}{}{#1}{#2}}
@@ -67,11 +76,12 @@
 \newcommand{\Ff}{\ensuremath{\mathrm F}}
 
 \newcommand{\lif}[0]{\ensuremath{\rightarrow}} % This just adds an equivalent for \land and \lor and stuff lol
-\newcommand{\limplies}[0]{\ensuremath{\rightarrow}} % This just adds an equivalent for \land and \lor and stuff lol
+\newcommand{\limplies}[0]{\ensuremath{\rightarrow}} % This is a single arrow, though \implies is a double arrow. This is because of the standard used in my courses
 \newcommand{\req}[0]{\ensuremath{\approx}} % This just adds an equivalent for \eq, \leq, \geq for approximately equals (Roughly EQuals)
 
 % So I can properly do `x \equiv y \tmod z` or whatever
-\DeclareMathOperator{\tdiv}{\mbox{div}\xspave}
+% We ignore \bmod because uhhhhh
+\DeclareMathOperator{\tdiv}{\mbox{div}\xspace}
 \DeclareMathOperator{\tmod}{\mbox{mod}\xspace}
 
 % Induction
