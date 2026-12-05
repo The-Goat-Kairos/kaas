@@ -247,5 +247,99 @@ the supplied text; the second prints a heading followed by an
 Unlike the automatic exercise commands and environments, these manual
 commands do not increment the exercise counter.
 
+\section*{Quick Cheatsheet}
+
+\small
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}p{0.22\linewidth}p{0.27\linewidth}p{0.22\linewidth}p{0.27\linewidth}@{}}
+    \code{\string\red\{x\}} & \red{Red Text} &
+\code{\string\set\{x\}} & \(\{x\}\) \\
+
+\code{\string\setbuild\{x\}\{P\}} & \(\{x\mid P\}\) &
+\code{\string\seq\{x\}} & \(\{x\}\) \\
+
+\code{\string\code\{x\}} & Typewriter text &
+\code{\string\NN} & \(\mathbb{N}\) \\
+
+\code{\string\NNp} & \(\mathbb{N}^{+}\) &
+\code{\string\ZZ} & \(\mathbb{Z}\) \\
+
+\code{\string\ZZp} & \(\mathbb{Z}^{+}\) &
+\code{\string\ZZn} & \(\mathbb{Z}^{-}\) \\
+
+\code{\string\QQ} & \(\mathbb{Q}\) &
+\code{\string\QQp} & \(\mathbb{Q}^{+}\) \\
+
+\code{\string\QQn} & \(\mathbb{Q}^{-}\) &
+\code{\string\RR} & \(\mathbb{R}\) \\
+
+\code{\string\RRp} & \(\mathbb{R}^{+}\) &
+\code{\string\RRn} & \(\mathbb{R}^{-}\) \\
+
+\code{\string\CC} & \(\mathbb{C}\) &
+\code{\string\EE} & \(\mathds{E}\) \\
+
+\code{\string\euclideanplane} & \(\mathds{E}\) &
+\code{\string\RRs} & \(\mathbb{R}^{2}\) \\
+
+\code{\string\RRc} & \(\mathbb{R}^{3}\) &
+\code{\string\projective} & \(\mathbb{P}(\mathbb{R}^{3})\) \\
+
+\code{\string\bracket\{x\}} & \((x)\) &
+\code{\string\abs\{x\}} & \(\lvert x\rvert\) \\
+
+\code{\string\floor\{x\}} & \(\lfloor x\rfloor\) &
+\code{\string\ceil\{x\}} & \(\lceil x\rceil\) \\
+
+\code{\string\norm\{x\}} & \(\lVert x\rVert\) &
+\code{\string\powerset\{A\}} & \(\mathcal{P}(A)\) \\
+
+\code{\string\stirling\{n\}\{k\}} & Stirling number &
+\code{\string\binomial\{n\}\{k\}} & Binomial coefficient \\
+
+\code{\string\Tt} & \(\mathrm{T}\) &
+\code{\string\Ff} & \(\mathrm{F}\) \\
+
+\code{\string\lif}, \code{\string\limplies} & \(\rightarrow\) &
+\code{\string\req} & \(\approx\) \\
+
+\code{\string\tdiv} & \(\operatorname{div}\) &
+\code{\string\tmod} & \(\operatorname{mod}\) \\
+
+\code{\string\iheq} & Equality by IH &
+\code{\string\ihreq} & Approximation by IH \\
+
+\code{\string\ihleq} & \(\leq\) by IH &
+\code{\string\ihgeq} & \(\geq\) by IH \\
+
+\code{\string\q} & \(\quad\) &
+\code{\string\qq} & \(\qquad\) \\
+
+\code{\string\sp} & Line break + \(0.25\) em &
+\code{\string\p} & Line break + \(0.5\) em \\
+
+\code{\string\pp} & Line break + \(1\) em &
+\code{\string\bigoh\{f(n)\}} & \(\mathcal{O}(f(n))\) \\
+
+\code{\string\bigtheta\{f(n)\}} & \(\Theta(f(n))\) &
+\code{\string\bigomega\{f(n)\}} & \(\Omega(f(n))\) \\
+
+\code{\string\NP} & \textbf{NP} &
+\code{\string\NPH} & \textbf{NPH} \\
+
+\code{\string\exerciseformat\{n\}} & Exercise \(n\) &
+\code{\string\autoexercise\{label\}} & Numbered exercise + label \\
+
+\code{exerciseitems} & Lettered exercise parts &
+\code{exercise[label]} & Numbered exercise environment \\
+
+\code{exerciseenum[label]} & Numbered exercise with parts &
+\code{\string\manualexercise\{n\}\{text\}} & Manually numbered exercise \\
+
+\code{\string\manualexerciseenum\{n\}\{items\}} & \\
+                                                & Manual exercise with parts & \code{exercise counter} & Automatic exercise numbering
+\end{tabular}
+
+\normalsize
 
 \end{document}
