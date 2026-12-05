@@ -5,6 +5,8 @@ This folder contains all of the LaTeX I use or have used contained in .sty files
 The core of this is `mycommands.sty`, which holds all of the package imports as
 well as commands used basically everywhere else.
 
+You can find an example along with a cheatsheet in examples.pdf
+
 ### This is not a fast library! I use a bunch of commands inside a bunch of commands inside a bunch of commands!
 None of this is optimized in any way except readability for me.
 
