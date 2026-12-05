@@ -1,28 +1,251 @@
-\documentclass{article}
-\usepackage{mycommands} % All of my commands
-\usepackage{all-semantics} % All semantic commands
-\usepackage[left=1cm, right=1cm, top=2.5cm, bottom=2.5cm]{geometry}
+% \documentclass{amsart} % We use amsart because it's fancy
+\documentclass{article} % We do not use amsart because I never do
 
-\title{Kairos world incorporated}
-\author{MEEEEEEEE MUAHAHA}
+\usepackage{mycommands} % all of my commands
+\usepackage{all-semantics} % all semantic commands
+\usepackage[left=1.5cm, right=1.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+\title{Kairos World Incorporated \textregistered \textsuperscript{TM}}
+\author{Meeeeeeee muahaha}
 \date{\today}
 
 \begin{document}
 \maketitle
-\section*{Part A}
-\subsection*{The Beginning!}
+\newcommand{\mycommands}{\code{mycommands}\xspace}
+\section*{All commands in mycommands.sty}
 
-\begin{exercise}[ex:first]
-    Let $x$ be such that \ldots. In that case, it must hold that $y = \ldots$. Q.E.D.
+The \mycommands package collects the packages, formatting choices and shortcuts I use in my documents. The sections below describe in detail what each part provides and how to use it.
+
+\subsection*{Packages and setup}
+
+The file loads packages for lists (\code{enumitem}), images (\code{graphicx}),
+pseudocode (\code{algpseudocode}), symbols (\code{stmaryrd} and \code{amssymb}),
+spacing after commands (\code{xspace}), code formatting (\code{listings}),
+mathematics (\code{amsmath}, \code{mathtools}, and \code{amsthm}),
+expectation notation (\code{dsfont}), tables (\code{booktabs}), and drawings
+(\code{tikz} and \code{tikzbricks}). It also loads \code{xcolor} for color
+support. The TikZ \code{shapes} library is loaded so TikZ can draw additional
+shapes, including trapeziums. \\
+
+The package can be used with either the standard \code{article} class or \code{amsart}.
+The choice of document class is made in the main document. \\
+
+\mycommands sets the paragraph indentation to zero using \code{\string\setlength\string\parindent\string{0pt\string}}.
+
+\subsection*{Color}
+
+The color \code{rured} is defined as an RGB color. The command \code{\string\red\string{\ldots \string}}
+prints its arguments in red. For example:
+\[
+    \text{\red{This text is red.}}
+\]
+
+The command uses \code{xspace} to help insert appropriate spacing after the coloured text.
+
+
+\subsection*{Sets and number theorems}
+
+The commands \code{\string\set\string{\ldots\string}} and \code{\string\setbuild\string{\ldots\string}\string{\ldots\string}} typeset sets.
+The first adds braces around its arguments and the second is used for set-builder notation, with a vertical bar separating the element from its condition:
+\[
+    \set{0,1,2,3}
+    \sspace \equiv \sspace
+    \setbuild{x}{x \in \NN \text{ and } x < 4}
+\]
+
+The command \code{\string\seq\string{\ldots\string}} also adds braces around its argument and can be used for sequence-style notation. \\
+The command \code{\string\code\string{...\string}} formats its argument as typewriter text.
+
+The following commands provide common number systems in mathematical
+notation:
+\[ \code{
+    \string\NN,\q \string\NNp,\q
+    \string\ZZ,\q \string\ZZp,\q \string\ZZn,\q
+    \string\QQ,\q \string\QQp,\q \string\QQn,\q
+    \string\RR,\q \string\RRp,\q \string\RRn,\q \string\RRs, \q \string\RRc, \q
+    \string\CC
+} \]
+
+Here, the unadorned commands denote the natural, integer, rational, real and complex numbers, respectively.
+The \code{p} and \code{n} variants add superscripts \(+\) and \(-\) notation.
+The \code{s} and \code{c} variants add squared ($^2$) and cubed ($^3$) notation.
+\[ \code{
+    \NN,\q \NNp,\q
+    \ZZ,\q \ZZp,\q \ZZn,\q
+    \QQ,\q \QQp,\q \QQn,\q
+    \RR,\q \RRp,\q \RRn,\q \RRs, \q \RRc, \q
+    \CC
+} \]
+
+The commands \code{\string\EE} produces an expection symbol using \code{dsfont}. The command \code{\string\euclideanplane} produces the same symbol.
+
+The command \code{\string\projective} is intended to typeset projective space over \(\RR^2\): \(\projective\)
+
+
+\subsection*{Delimiters, functions and operations}
+
+\mycommands defines paired-delimiter commands for parentheses, absolute
+value, floor, ceiling, and norm:
+\[
+    \code{\string\bracket\string{\ldots\string}},\qq
+    \code{\string\abs\string{\ldots\string}},\qq
+    \code{\string\floor\string{\ldots\string}},\qq
+    \code{\string\ceil\string{\ldots\string}},\qq
+    \code{\string\norm\string{\ldots\string}}
+\]
+\[
+  \bracket{x+y},\qq
+  \abs{x},\qq
+  \floor{x},\qq
+  \ceil{x},\qq
+  \norm{v}.
+\]
+These commands automatically size their delimiters to fit the contents.
+You can also use their underlying commands, \code{\string\bracketAuto},
+\code{\string\absAuto}, \code{\string\floorAuto},
+\code{\string\ceilAuto}, and \code{\string\normAuto}.
+These are created with
+\code{\string\DeclarePairedDelimiter} from \code{mathtools}.
+This means you can do \code{\string\bracketAuto} to have statically sized brackets, or  \code{\string\bracketAuto*} for automatically resizing brackets (which is what the normal commands use).
+The same is true for the other \code{Auto} commands. \\
+
+The command \code{\string\powerset\string{A\string}} typesets the power set
+of \(A\), using \(\mathcal{P}\).
+
+The commands \code{\string\stirling\{n\}\{k\}} and
+\code{\string\binomial\{n\}\{k\}} typeset Stirling-number and binomial
+coefficients, respectively:
+\[
+  \stirling{n}{k}
+  \qquad
+  \binomial{n}{k}.
+\]
+
+\subsection*{Logic and approximate equality}
+
+The commands \code{\string\lif} and \code{\string\limplies} both produce a
+single right arrow, \(\rightarrow\).
+
+This is purely because I wanted an equivalent for \code{\string\land} and \code{\string\lor},
+which give the logical and \(\land\) and logical or \(\lor\) operators respectively. \\
+
+The command \code{\string\req} produces approximately equal to, \(\approx\),
+which is written in a similar way to \code{\string\leq} and \code{\string\geq}.
+
+
+\subsection*{Division and modular arithmetic}
+
+The commands \code{\string\tdiv} and \code{\string\tmod} define the operators \(\tdiv\) and \(\tmod\),
+for division and modular arithmetic respectively.
+For example:
+\[
+    a \tdiv b
+    \qq \text{and} \qq
+    a \tmod b
+\]
+These are declared as math operators, so their spacing follows the usual spacing for operators.
+
+
+\subsection*{Induction annotations}
+
+The following commands place an induction-hypothesis label above an equality or inequality:
+\[
+    \code{\string\iheq}, \qq
+    \code{\string\ihreq}, \qq
+    \code{\string\ihleq}, \qq
+    \code{\string\ihgeq},
+\]
+For example:
+\[
+  a \iheq b,\qq
+  a \ihreq b,\qq
+  a \ihleq b,\qq
+  a \ihgeq b.
+\]
+
+\subsection*{Spacing shortcuts}
+
+The commands \code{\string\q} and \code{\string\qq} produce horizontal spacing equivalent to \code{\string\quad} and \code{\string\qquad}.
+
+The commands \code{\string\sp}, \code{\string\p} and \code{\string\pp} start a new line and add vertical space of \(0.25\), \(0.5\) and \(1\) em respectively.
+
+\subsection*{Complexity notation}
+
+The commands \code{\string\bigoh\string{\ldots\string}},
+\code{\string\bigtheta\string{\ldots\string}}, and
+\code{\string\bigomega\string{\ldots\string}} can be used for complexity annotation. For example:
+\[
+  \bigoh{f(n)},\qq
+  \bigtheta{f(n)},\qq
+  \bigomega{f(n)}.
+\]
+
+The commands \code{\string\NP} and \code{\string\NPH} produce bold \(\NP\) and \(\NPH\) respectively.
+
+
+\subsection*{Exercises}
+
+\mycommands define an \code{exercise} counter and the command
+\code{\string\exerciseformat\string{n\string}}, which formats a number as ``Exercise \(n\).''. The default format can be changed by redefining \code{\string\exerciseformat}.
+
+The command \code{\string\autoexercise\string{label\string}} increments the
+exercise counter, prints an unnumbered subsection heading using the current
+exercise number, and assigns the given label. For example:
+\begin{verbatim}
+\autoexercise{ex:first}
+\end{verbatim}
+
+
+The \code{exerciseitems} list is an \code{enumerate}-style list for exercise
+parts. Its labels are lowercase letters followed by a parenthesis, such as
+\code{a)}; references to its items use the corresponding lowercase letter.
+For example:
+\begin{verbatim}
+\begin{exerciseitems}
+  \item First part.
+  \item Second part.
+\end{exerciseitems}
+\end{verbatim}
+
+The \code{exercise} environment increments the exercise counter and prints
+an exercise heading. Its optional argument is a label:
+\begin{verbatim}
+\begin{exercise}[ex:proof]
+Exercise text goes here.
 \end{exercise}
+\end{verbatim}
+The label may be omitted:
+\begin{verbatim}
+\begin{exercise}
+Exercise text goes here.
+\end{exercise}
+\end{verbatim}
 
-\begin{exerciseenum}[ex:second]
-\item
-    As proven in \ref[ex:first], \ldots.
-\item
-    Given $P$ and $Q$ and the lemma introduced in the previous subexercise, we know \ldots.
+The \code{exerciseenum} environment works similarly, but also begins an
+\code{exerciseitems} list inside the exercise. Its optional argument is
+likewise a label:
+\begin{verbatim}
+\begin{exerciseenum}[ex:parts]
+  \item First part.
+  \item Second part.
 \end{exerciseenum}
+\end{verbatim}
 
-\section*{Part B}
-    We can do things in Hoare logic using $\hoare{P}{S}{Q}$ where $S$ is a statement and $P,Q$ are predicates named the precondition and the postcondition respectively.
+The commands \code{\string\manualexercise\{number\}\{text\}} and
+\code{\string\manualexerciseenum\{number\}\{items\}} provide versions with
+a manually supplied exercise number. The first prints a heading followed by
+the supplied text; the second prints a heading followed by an
+\code{exerciseitems} list. For example:
+\begin{verbatim}
+\manualexercise{7}{A manually numbered exercise.}
+
+\manualexerciseenum{8}{
+  \item First part.
+  \item Second part.
+}
+\end{verbatim}
+Unlike the automatic exercise commands and environments, these manual
+commands do not increment the exercise counter.
+
+
 \end{document}
