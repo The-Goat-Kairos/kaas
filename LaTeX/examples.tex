@@ -7,7 +7,7 @@
 
 \title{Kairos World Incorporated \textregistered \textsuperscript{TM}}
 \author{Meeeeeeee muahaha}
-\date{\today}
+\date{}
 
 \begin{document}
 \maketitle
@@ -98,7 +98,7 @@ value, floor, ceiling, and norm:
   \abs{x},\qq
   \floor{x},\qq
   \ceil{x},\qq
-  \norm{v}.
+  \norm{v}
 \]
 These commands automatically size their delimiters to fit the contents.
 You can also use their underlying commands, \code{\string\bracketAuto},
@@ -118,7 +118,7 @@ coefficients, respectively:
 \[
   \stirling{n}{k}
   \qquad
-  \binomial{n}{k}.
+  \binomial{n}{k}
 \]
 
 \subsection*{Logic and approximate equality}
@@ -153,14 +153,14 @@ The following commands place an induction-hypothesis label above an equality or 
     \code{\string\iheq}, \qq
     \code{\string\ihreq}, \qq
     \code{\string\ihleq}, \qq
-    \code{\string\ihgeq},
+    \code{\string\ihgeq}
 \]
 For example:
 \[
   a \iheq b,\qq
   a \ihreq b,\qq
   a \ihleq b,\qq
-  a \ihgeq b.
+  a \ihgeq b
 \]
 
 \subsection*{Spacing shortcuts}
@@ -177,7 +177,7 @@ The commands \code{\string\bigoh\string{\ldots\string}},
 \[
   \bigoh{f(n)},\qq
   \bigtheta{f(n)},\qq
-  \bigomega{f(n)}.
+  \bigomega{f(n)}
 \]
 
 The commands \code{\string\NP} and \code{\string\NPH} produce bold \(\NP\) and \(\NPH\) respectively.
@@ -258,7 +258,7 @@ commands do not increment the exercise counter.
 \code{\string\setbuild\{x\}\{P\}} & \(\{x\mid P\}\) &
 \code{\string\seq\{x\}} & \(\{x\}\) \\
 
-\code{\string\code\{x\}} & Typewriter text &
+\code{\string\code\{x\}} & \code{Typewriter text} &
 \code{\string\NN} & \(\mathbb{N}\) \\
 
 \code{\string\NNp} & \(\mathbb{N}^{+}\) &
@@ -336,8 +336,7 @@ commands do not increment the exercise counter.
 \code{exerciseenum[label]} & Numbered exercise with parts &
 \code{\string\manualexercise\{n\}\{text\}} & Manually numbered exercise \\
 
-\code{\string\manualexerciseenum\{n\}\{items\}} & \\
-                                                & Manual exercise with parts & \code{exercise counter} & Automatic exercise numbering
+\code{\string\manualexerciseenum\{n\}\{items\}} & Manual exercise with parts \\
 \end{tabular}
 
 \normalsize
