@@ -1,9 +1,10 @@
+# The default editpr (could be code, hx, vim, etc.)
+editor = "nvim"
+
 [latex]
 # Directory that contains all .sty and template files (relative to Kaas root)
 directory = "LaTeX"
 
-# The default editpr (could be code, hx, vim, etc.)
-editor = "nvim"
 
 # The default template name
 default_tex_name = "main.tex"

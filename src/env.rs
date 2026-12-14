@@ -1,5 +1,5 @@
-use anyhow::{Context, Result, bail};
 use crate::runner::Runner;
+use anyhow::{Context, Result, bail};
 use dirs::home_dir;
 use serde::Deserialize;
 use std::{fs, os::unix::fs::symlink, path::Path, path::PathBuf};
@@ -70,7 +70,10 @@ fn replace_with_symlink(runner: &Runner, target: &Path, link_name: &Path) -> Res
     match fs::symlink_metadata(link_name) {
         Ok(metadata) if metadata.is_symlink() => {
             if runner.dryrun {
-                println!("[ENV] [DRY-RUN] Would remove old symlink {}", link_name.display());
+                println!(
+                    "[ENV] [DRY-RUN] Would remove old symlink {}",
+                    link_name.display()
+                );
             } else {
                 fs::remove_file(&link_name).with_context(|| {
                     format!(
@@ -95,7 +98,7 @@ fn replace_with_symlink(runner: &Runner, target: &Path, link_name: &Path) -> Res
             "[ENV] [DRY-RUN] Would symlink {} -> {}",
             target.display(),
             link_name.display()
-            )
+        )
     } else {
         symlink(&target, &link_name).with_context(|| {
             format!(
@@ -118,13 +121,18 @@ fn replace_with_symlink(runner: &Runner, target: &Path, link_name: &Path) -> Res
 fn copy_new(runner: &Runner, source: &Path, destination: &Path) -> Result<()> {
     if destination.exists() || destination.symlink_metadata().is_ok() {
         if runner.dryrun {
-            println!("[ENV] [DRY-RUN] Would remove existing {}", destination.display());
+            println!(
+                "[ENV] [DRY-RUN] Would remove existing {}",
+                destination.display()
+            );
         } else if destination.is_dir() {
-            fs::remove_dir_all(destination)
-                .with_context(|| format!("[ENV] Failed to remove directory {}", destination.display()))?;
+            fs::remove_dir_all(destination).with_context(|| {
+                format!("[ENV] Failed to remove directory {}", destination.display())
+            })?;
         } else {
-            fs::remove_file(destination)
-                .with_context(|| format!("[ENV] Failed to remove file {}", destination.display()))?;
+            fs::remove_file(destination).with_context(|| {
+                format!("[ENV] Failed to remove file {}", destination.display())
+            })?;
         }
     }
 
@@ -140,7 +148,11 @@ fn copy_new(runner: &Runner, source: &Path, destination: &Path) -> Result<()> {
     if source.is_dir() {
         runner.command(
             "cp",
-            &["-r", &source.to_string_lossy(), &destination.to_string_lossy()],
+            &[
+                "-r",
+                &source.to_string_lossy(),
+                &destination.to_string_lossy(),
+            ],
         )?;
     } else {
         fs::copy(source, destination).with_context(|| {
@@ -152,10 +164,13 @@ fn copy_new(runner: &Runner, source: &Path, destination: &Path) -> Result<()> {
         })?;
     }
 
-    println!("[ENV] Copied  {} to {}", source.display(), destination.display());
+    println!(
+        "[ENV] Copied  {} to {}",
+        source.display(),
+        destination.display()
+    );
     Ok(())
 }
-
 
 fn expand_tilde(path: &str) -> Result<PathBuf> {
     if path.starts_with("~/") || path == "~" {

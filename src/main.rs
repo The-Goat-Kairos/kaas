@@ -1,7 +1,7 @@
 mod cli;
-mod runner;
 mod env;
 mod init;
+mod runner;
 
 use anyhow::Result;
 use clap::Parser;
@@ -30,9 +30,7 @@ fn main() -> Result<()> {
         }
 
         Commands::Env { action } => match action {
-            EnvCommands::Apply {
-                dryrun
-            } => {
+            EnvCommands::Apply { dryrun } => {
                 let runner = Runner { dryrun: dryrun };
                 env::apply(&runner)?;
             }
@@ -48,7 +46,7 @@ fn main() -> Result<()> {
 
         Commands::Net { action } => match action {
             NetCommands::Status => {}
-            NetCommands::Check  => {}
+            NetCommands::Check => {}
             NetCommands::Routes => {}
         },
 

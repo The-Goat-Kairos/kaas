@@ -1,3 +1,6 @@
+use core::fmt;
+use std::{path::PathBuf, str::FromStr};
+
 use clap::{ArgAction, Parser, Subcommand, ValueEnum};
 
 #[derive(Parser)]
@@ -67,9 +70,7 @@ pub enum Commands {
     },
 
     /// Gets the action history of `kaas`
-    History
-
-    // There are more commands here later
+    History, // There are more commands here later
 }
 
 #[derive(Debug, Clone, ValueEnum)]
@@ -93,7 +94,6 @@ pub enum EnvCommands {
 #[derive(Subcommand)]
 pub enum MusicCommands {
     // kaas music
-
 }
 
 #[derive(Subcommand)]
@@ -103,32 +103,82 @@ pub enum NetCommands {
     Check,
 }
 
-#[derive(Subcommand)]
-pub enum LaTeXCommands {
-// kaas latex list                    // Show all available style files and templates
-// kaas latex styles                  // Show all available style files
-// kaas latex groups                  // Show all groups
-//
-// kaas latex get <name>              // symlink one .sty file into current directory
-// kaas latex get mycommands          // example
-// kaas latex get semantics prooftree // another example
-//
-// kaas latex template [filename]     // Drops a template .tex (default: main.tex)
-// kaas latex template notes.tex      // Drops a template .tex (named notes.tex)
-//
-// kaas latex init [project-name]     // Create folder + main.tex + mycommands.sty
-// kaas latex init .                  // Initialize main.tex and mycommands.sty in current directory
-// kaas latex init homework --group semantics
-// kaas latex init . --styles semantics prooftree hoare semantics
-// kaas latex init homework --name hw01.tex --group semantics
-//
-// kaas latex add <style>             // Add more styles to the current directory
-// kaas latex status                  // Get all links pointing to the Kaas/LaTeX
-// kaas latex edit <style>            // Open a style file in the default editor
-//
-// Hold options and LaTeX and all other configuration things in configuration.toml
-// Also store things like default editor in there (so you can change the editor from say nvim to code
-// I should also start keeping proper track of the Kaas folder instead of defaulting to always
-// saying it's in ~/Kaas
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LatexSelector {
+    Style(String),
+    Group(String),
+}
 
+impl FromStr for LatexSelector {
+    type Err = String;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        if let Some(name) = value
+            .strip_prefix("group:")
+            .or_else(|| value.strip_prefix("g:"))
+        {
+            if name.is_empty() {
+                return Err("Group name cannot be empty".into());
+            }
+            Ok(Self::Group(name.to_owned()))
+        } else if value.is_empty() {
+            Err("Style name cannot be empty".into())
+        } else {
+            Ok(Self::Style(value.to_owned()))
+        }
+    }
+}
+
+impl fmt::Display for LatexSelector {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Style(name) => write!(f, "{name}"),
+            Self::Group(name) => write!(f, "group:{name}"),
+        }
+    }
+}
+
+#[derive(Subcommand, Debug)]
+pub enum LaTeXCommands {
+    /// Show all available styles, groups, and templates
+    List,
+
+    /// Show all available style files
+    Styles,
+
+    /// Shows all configured style groups
+    Groups,
+
+    /// Add a style or group to the current directory
+    Get {
+        /// Style name or group:name (also accepts g:name)
+        #[arg(required = true, value_name = "ITEM")]
+        items: Vec<LatexSelector>,
+    },
+
+    /// Copy a template into the current directory
+    Template {
+        /// Destination filename. Defaults to the configured template name
+        filename: Option<PathBuf>,
+    },
+
+    /// Initialize a LaTeX project
+    Init {
+        /// Project directory. Use '.' for the current directory
+        #[arg(default_value = ".", value_name = "DIRECTORY")]
+        directory: PathBuf,
+
+        /// Style names or group:name (also accepts g:name)
+        #[arg(value_name = "ITEM")]
+        items: Vec<LatexSelector>,
+    },
+
+    /// Shows all links to Kaas LaTeX files
+    Status,
+
+    /// Open a style file in the configured editor
+    Edit {
+        /// Style name
+        style: String,
+    },
 }
