@@ -1,4 +1,4 @@
-\ProvidesPackage{hoare-semantics}[2026/12/03 v2.0]
+\ProvidesPackage{hoare-semantics}[2026/12/11 v2.1]
 
 \RequirePackage{mycommands} % All of my commands
 \RequirePackage{semantics} % All general Semantics
@@ -15,16 +15,23 @@
 \newcommand{\rpdoone}{\rnameIII{do}{p}{1}}
 \newcommand{\rpdotwo}{\rnameIII{do}{p}{2}}
 \newcommand{\rpdothree}{\rnameIII{do}{p}{3}}
+\newcommand{\rpor}{\rname{or}{p}}
 
 
 \newcommand{\hoare}[3]{\left\{#1\right\}\espace #2 \espace \left\{#3\right\}}
 \newcommand{\psq}[3]{\hoare{#1}{#2}{#3}}
 
-\newcommand{\existshoare}[3]{\vdash_p {\hoare{#1}{#2}{#3}}}
+\newcommand{\provable}{\vdash_p}
+\newcommand{\nprovable}{\nvdash_p}
+\newcommand{\valid}{\vDash_p}
+\newcommand{\nvalid}{\nvDash_p}
+\newcommand{\existshoare}[3]{\provable {\hoare{#1}{#2}{#3}}}
 
 \newcommand{\assertion}[2]{\left\{#1\right\}^{\scriptscriptstyle #2}}
 \newcommand{\rulelabel}[1]{\text{\scriptsize #1}}
 \newcommand{\stmt}[1]{\ensuremath{\text{\ttfamily #1}}}
+
+\newcommand{\wlp}[2]{\ensuremath{\code{wlp}\bracket{#1, #2}}}
 
 % =============================================
 
@@ -160,5 +167,22 @@
     \thickness=0.08em
     \using
         \rpcons
+  \end{prooftree}
+}
+
+% =====================================================
+
+% Extensions:
+
+\newcommand{\prulepor}[4]{%
+  \begin{prooftree}
+    \hoare{#1}{#2}{#4}%
+    \q
+    \hoare{#1}{#3}{#4}%
+    \justifies
+    \hoare{#1}{\sor{#2}{#3}}{#4}%
+    \thickness=0.08em
+    \using
+        \rpor
   \end{prooftree}
 }

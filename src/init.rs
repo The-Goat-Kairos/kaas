@@ -11,11 +11,9 @@ pub fn run(
     installs: bool,
     package_manager: PackageManager,
     submodules: bool,
-    dryrun: bool,
+    runner: &Runner,
 ) -> Result<()> {
     println!("Starting `kaas init`");
-
-    let runner = Runner { dryrun: dryrun };
 
     if dirs {
         create_directories(&runner)?;
@@ -198,7 +196,6 @@ fn install_gf(runner: &Runner) -> Result<()> {
     println!("[GF] Building `gf`");
     runner.command_with_folder("./build.sh", &[""], &gf_dir)?;
 
-    // Optionally put gf2 on PATH later (you can symlink it to ~/.local/bin)
     let gf2 = gf_dir.join("gf2");
     let link = home.join(".local/bin/gf");
     if gf2.exists() && !link.exists() {

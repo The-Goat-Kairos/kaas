@@ -60,12 +60,14 @@
 \DeclarePairedDelimiter{\floorAuto}{\lfloor}{\rfloor}
 \DeclarePairedDelimiter{\ceilAuto}{\lceil}{\rceil}
 \DeclarePairedDelimiter{\normAuto}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\squareBracketAuto}{[}{]}
 
 \newcommand{\bracket}[1]{\bracketAuto*{#1}}
 \newcommand{\abs}[1]{\absAuto*{#1}}
 \newcommand{\floor}[1]{\floorAuto*{#1}}
 \newcommand{\ceil}[1]{\ceilAuto*{#1}}
 \newcommand{\norm}[1]{\normAuto*{#1}}
+\newcommand{\squareBracket}[1]{\squareBracketAuto*{#1}}
 
 \providecommand{\powerset}[1]{\ensuremath{{\cal P}\left({#1}\right)}}
 
@@ -86,7 +88,7 @@
 
 % Induction
 \newcommand\iheq{\stackrel{\mathclap{\normalfont\mbox{IH}}}{=}}     % Induction Hypothesis Equal
-\newcommand\ihreq{\stackrel{\mathclap{\normalfont\mbox{IH}}}{\approx}}     % Induction Hypothesis Roughly Equal
+\newcommand\ihreq{\stackrel{\mathclap{\normalfont\mbox{IH}}}{\req}}     % Induction Hypothesis Roughly Equal
 \newcommand\ihleq{\stackrel{\mathclap{\normalfont\mbox{IH}}}{\leq}} % Induction Hypothesis Less Than or Equal
 \newcommand\ihgeq{\stackrel{\mathclap{\normalfont\mbox{IH}}}{\geq}} % Induction Hypothesis Greater Than or Equal
 
@@ -104,6 +106,8 @@
 \newcommand{\NP}[0]{\textbf{NP}\xspace}
 \newcommand{\NPH}[0]{\textbf{NPH}\xspace}
 
+% Chemistry
+\newcommand{\concentration}[1]{\squareBracket{#1}}
 
 % Homework
 \newcounter{exercise}
@@ -164,3 +168,4 @@
 		#2
 	\end{exerciseitems}
 }
+

@@ -1,0 +1,70 @@
+\RequirePackage{fix-cm}
+\documentclass{amsart} % We use amsart because it's fancy
+\usepackage[fontsize=16pt]{fontsize}
+
+\usepackage{mycommands} % all of my commands
+\usepackage[left=1.5cm, right=1.5cm, top=2.5cm, bottom=2.5cm]{geometry}
+
+\title{Dat wat ik weet van Thermodynamica}
+\author{Daniël Roepke}
+\date{}
+
+\begin{document}
+\setlength\parindent{6pt}
+\maketitle
+
+Hallo, opa. Ik hoop dat je dit leuk zal vinden. Misschien weet je dit allemaal al maar dat even terzijde.
+
+In dit document leg ik alles uit wat ik tot dusverre weet van thermodynamica.
+Nog specifieker zal dit gaan over klassieke thermodynamica vanaf een scheikundig perspectief.
+Dit omdat het vak wat ik heb genomen deel is van het scheikunde curriculum. \\
+
+Ik zal niet alles tot in de kleinste details uitleggen, omdat het op een gegeven moment puur wiskundig van aard wordt en ik er niet op vertrouw dat ik dat volledig correct kan uitleggen. \\
+
+
+\section*{Le Châtelier's Principe en het Haber-process}
+We beginnen met Le Châtelier's principe. Stel je een systeem voor dat in chemisch evenwicht is.
+Le Châtelier's principe zegt in essentie: als je van buitenaf een verandering oplegt (druk, temperatuur, concentratie, etc.),
+dan verschuift het evenwicht in de richting die die opgelegde verandering zo veel mogelijk tegengaat. \\
+
+Een klassiek voorbeeld is het Haber-process:
+\[
+    N_2 (g) + 3H_2 (g) \rightleftharpoons 2NH_3 (g)
+\]
+Verder zijn er nog andere dingetjes om bewust van te zijn.
+Dit weet je waarschijnlijk wel, maar we moeten het toch even op een rijtje hebben.
+In een chemische vergelijking staan de stoffen van de pijl als beginstoffen en rechts als producten.
+Het getal voor ieder molecuul zijn de coëfficienten en geven de verhouding aan waarin de stoffen reageren.
+
+In scheikunde rekenen we altijd met mol.
+$1$ mol $= 6,02214076 \cdot 10^{23}$ deeltjes zoals atomen, moleculen of ionen.
+De coëfficienten geven de verhouding in mol aan.
+Voor de ammoniak reactie geldt $1$ mol $N_2$ + $3$ mol $H_2$ wordt $2$ mol $NH_3$.
+We kunnen hier dus zeggen dat we links $4$ mol hebben en rechts $2$ mol. \\
+
+Deze reactie is een evenwichtsreactie, te zien aan de ($\rightleftharpoons$). Als het niet een evenwichtsreactie was, had het een enkelzijdige pijl.
+Er loopt zowel een voorwaartse reactie (stikstof ($N_2$) en waterstof ($H_2$) die samen ammoniak ($NH_3$) vormen) en een achterwaartse reactie (ammoniak valt weer uiteen).
+In evenwicht zijn de snelheden van voorwaarts en achterwaarts precies gelijk, zodat de samenstelling van het mengsel niet verandert. \\
+
+De evenwichtspositie beschrijft hoe het mengsel bij evenwicht is samengesteld: hoeveel beginstoffen en hoeveel producten er aanwezig zijn.
+Een evenwicht met relatief producten heet productgericht en een evenwicht met relatief veel beginnstoffen heet beginstofgericht. \\
+
+De evenwichtsconstante $K$ is een getal dat bij een bepaalde reactie en temperatuur aangeeft welke verhouding tussen producten en beginstoffen bij evenwicht hoort.
+Dit is het product van de concentraties van alle productstoffen gedeeld door de concentraties van het product van de beginstoffen.
+Voor het Haber-process is dit:
+\[
+    K = \frac{\concentration{NH_3}^2}{\concentration{N_2} \concentration{H_3}^3}
+\]
+
+
+Wat voor verstoringen kan je dan aanbrengen om Le Châtelier's principe tot gang te brengen?
+\begin{itemize}
+\item
+    Je verhoogt de druk (door het volume te verkleinen).
+    Links staan 4 mol gas, rechts 2 mol gas.
+    Door de druk te verhogen "wil" het systeem naar de kant met minder deeltjes, dus naar rechts.
+    We zeggen dat de evenwichtsconstante niet verandert,
+    maar de evenwichtspositie wel verschuift.
+    Je krijg dan dus een hogere opbrengst aan ammoniak.
+\end{itemize}
+\end{document}

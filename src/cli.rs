@@ -80,7 +80,10 @@ pub enum PackageManager {
 #[derive(Subcommand)]
 pub enum EnvCommands {
     /// Apply environment changes according to the configuration
-    Apply,
+    Apply {
+        #[arg(long, default_value_t = false)]
+        dryrun: bool,
+    },
     /// Show the status of environment changes
     Status,
     /// Automatically commit all environment changes
@@ -102,10 +105,30 @@ pub enum NetCommands {
 
 #[derive(Subcommand)]
 pub enum LaTeXCommands {
-    // kaas latex get <STY FILES> // Defaults to default folder
-    // kaas latex getall
-    // kaas latex status // Lists all current symlinks of the latex files
-    // kaas latex init // Initializes a default tex file and mycommands.sty by default into the
-    // current directory. Option for selecting other sty files?
-}
+// kaas latex list                    // Show all available style files and templates
+// kaas latex styles                  // Show all available style files
+// kaas latex groups                  // Show all groups
+//
+// kaas latex get <name>              // symlink one .sty file into current directory
+// kaas latex get mycommands          // example
+// kaas latex get semantics prooftree // another example
+//
+// kaas latex template [filename]     // Drops a template .tex (default: main.tex)
+// kaas latex template notes.tex      // Drops a template .tex (named notes.tex)
+//
+// kaas latex init [project-name]     // Create folder + main.tex + mycommands.sty
+// kaas latex init .                  // Initialize main.tex and mycommands.sty in current directory
+// kaas latex init homework --group semantics
+// kaas latex init . --styles semantics prooftree hoare semantics
+// kaas latex init homework --name hw01.tex --group semantics
+//
+// kaas latex add <style>             // Add more styles to the current directory
+// kaas latex status                  // Get all links pointing to the Kaas/LaTeX
+// kaas latex edit <style>            // Open a style file in the default editor
+//
+// Hold options and LaTeX and all other configuration things in configuration.toml
+// Also store things like default editor in there (so you can change the editor from say nvim to code
+// I should also start keeping proper track of the Kaas folder instead of defaulting to always
+// saying it's in ~/Kaas
 
+}

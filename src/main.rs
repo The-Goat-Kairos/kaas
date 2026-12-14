@@ -7,6 +7,8 @@ use anyhow::Result;
 use clap::Parser;
 use cli::{Cli, Commands, EnvCommands, NetCommands};
 
+use crate::runner::Runner;
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
 
@@ -18,17 +20,21 @@ fn main() -> Result<()> {
             submodules,
             dryrun,
         } => {
+            let runner = Runner { dryrun: dryrun };
             println!(
                 "kaas init: dirs={}, installs={}, package_manager={:?}, submodules={}, dryrun={}",
                 dirs, installs, package_manager, submodules, dryrun
             );
 
-            init::run(dirs, installs, package_manager, submodules, dryrun)?;
+            init::run(dirs, installs, package_manager, submodules, &runner)?;
         }
 
         Commands::Env { action } => match action {
-            EnvCommands::Apply => {
-                env::apply()?;
+            EnvCommands::Apply {
+                dryrun
+            } => {
+                let runner = Runner { dryrun: dryrun };
+                env::apply(&runner)?;
             }
             EnvCommands::Status => {
                 println!("kaas env status");

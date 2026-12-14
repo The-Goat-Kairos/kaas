@@ -1,3 +1,25 @@
+[latex]
+# Directory that contains all .sty and template files (relative to Kaas root)
+directory = "LaTeX"
+
+# The default editpr (could be code, hx, vim, etc.)
+editor = "nvim"
+
+# The default template name
+default_tex_name = "main.tex"
+
+
+[latex.groups]
+semantics = [
+    "semantics.sty",
+    "prooftree.sty",
+    "natural-semantics.sty",
+    "all-semantics.sty",
+    "hoare-semantics.sty",
+    "structural-operational-semantics.sty",
+]
+
+
 [[env]]
 target = "env/.zshrc"
 link_name = "~/.zshrc"
