@@ -2,6 +2,7 @@ mod cli;
 mod env;
 mod init;
 mod runner;
+mod latex;
 
 use std::{env as std_env, fs, path::PathBuf};
 
@@ -10,7 +11,7 @@ use clap::Parser;
 use cli::{Cli, Commands, EnvCommands, NetCommands};
 use serde::Deserialize;
 
-use crate::{cli::LaTeXCommands, runner::Runner};
+use crate::{runner::Runner};
 
 #[derive(Debug, Deserialize, Default)]
 struct Config {
@@ -125,15 +126,16 @@ fn main() -> Result<()> {
             NetCommands::Routes => {}
         },
 
-        Commands::Latex { action } => match action {
-            LaTeXCommands::List => {}
-            LaTeXCommands::Styles => {}
-            LaTeXCommands::Groups => {}
-            LaTeXCommands::Get { items } => { }
-            LaTeXCommands::Template { filename } => {}
-            LaTeXCommands::Init { directory, items } => {}
-            LaTeXCommands::Status => {}
-            LaTeXCommands::Edit { style } => {}
+        Commands::Latex { action } => {
+            latex::run(action, context.expect("aaa"))?;
+            // LaTeXCommands::List => {}
+            // LaTeXCommands::Styles => {}
+            // LaTeXCommands::Groups => {}
+            // LaTeXCommands::Get { items } => { }
+            // LaTeXCommands::Template { filename } => {}
+            // LaTeXCommands::Init { directory, items } => {}
+            // LaTeXCommands::Status => {}
+            // LaTeXCommands::Edit { style } => {}
         },
 
         Commands::History {} => {}
