@@ -7,7 +7,7 @@ well as commands used basically everywhere else.
 
 You can find an example along with a cheatsheet in examples.pdf
 
-### This is not a fast library! I use a bunch of commands inside a bunch of commands inside a bunch of commands!
+### This is not a fast library! I use a bunch of commands inside a bunch of commands inside a bunch of commands as well as too many libraries!
 None of this is optimized in any way except readability for me.
 
 ---
