@@ -13,3 +13,6 @@ dirs = "7.0.0"
 toml = "1.2.3"
 serde = { version = "1.0", features = ["derive"] }
 walkdir = "2.5.0"
+
+[build-dependencies]
+clap_mangen = "0.3.4"

@@ -1,10 +1,8 @@
-use anyhow::{Context, Result, bail};
-use serde::Deserialize;
-use toml;
+use anyhow::{Result};
 
 use crate::{AppContext, cli::{LaTeXCommands, LatexSelector}};
 
-pub fn run(action: LaTeXCommands, context: AppContext) -> Result<()> {
+pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
     match action {
         LaTeXCommands::List => {list(context)}
         LaTeXCommands::Styles => {Ok(())}
@@ -17,7 +15,8 @@ pub fn run(action: LaTeXCommands, context: AppContext) -> Result<()> {
     }
 }
 
-fn list(context: AppContext) -> Result<()> {
+fn list(context: &AppContext) -> Result<()> {
+
 
     Ok(())
 }

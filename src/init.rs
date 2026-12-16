@@ -1,3 +1,4 @@
+use crate::context::AppContext;
 use crate::runner::Runner;
 use anyhow::{Context, Result};
 use dirs::home_dir;
@@ -7,11 +8,12 @@ use std::path::{Path, PathBuf};
 use crate::cli::PackageManager;
 
 pub fn run(
+    _context: &AppContext,
+    runner: &Runner,
     dirs: bool,
     installs: bool,
     package_manager: PackageManager,
     submodules: bool,
-    runner: &Runner,
 ) -> Result<()> {
     println!("Starting `kaas init`");
 

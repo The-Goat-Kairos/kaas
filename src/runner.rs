@@ -101,4 +101,86 @@ impl Runner {
 
         Ok(())
     }
+
+
+    pub fn remove_file(&self, path: &Path) -> Result<()> {
+        if self.dryrun {
+            println!("[DRY-RUN] Would remove file {}", path.display());
+            return Ok(());
+        }
+        fs::remove_file(path).with_context(|| format!("removing {}", path.display()))
+    }
+
+    pub fn remove_dir_all(&self, path: &Path) -> Result<()> {
+        if self.dryrun {
+            println!("[DRY-RUN] Would remove directory {}", path.display());
+            return Ok(());
+        }
+        fs::remove_dir_all(path).with_context(|| format!("removing dir {}", path.display()))
+    }
+
+    pub fn copy(&self, from: &Path, to: &Path) -> Result<()> {
+        if self.dryrun {
+            println!("[DRY-RUN] Would copy {} → {}", from.display(), to.display());
+            return Ok(());
+        }
+        fs::copy(from, to)?;
+        Ok(())
+    }
+
+
+    pub fn replace_with_symlink(&self, target: &Path, link_name: &Path) -> Result<()> {
+    // target    = original file (like /home/kairos/Documents/Projects/Kaas/LaTeX/mycommands.sty
+    // link_name = new file location (like ~/Documents/Semantics-and-Rewriting/.)
+    match fs::symlink_metadata(link_name) {
+        Ok(metadata) if metadata.is_symlink() => {
+            if self.dryrun {
+                println!(
+                    "[ENV] [DRY-RUN] Would remove old symlink {}",
+                    link_name.display()
+                );
+            } else {
+                fs::remove_file(&link_name).with_context(|| {
+                    format!(
+                        "[ENV] Failed to remove old symlink {}",
+                        &link_name.display()
+                    )
+                })?;
+            }
+        }
+        Ok(_) => bail!(
+            "[ENV] Refusing to replace non-symlink destination: {}",
+            link_name.display()
+        ),
+        Err(err) => {
+            return Err(err)
+                .with_context(|| format!("Failed to inspect destination {}", link_name.display()));
+        }
+    }
+
+    if self.dryrun {
+        println!(
+            "[ENV] [DRY-RUN] Would symlink {} -> {}",
+            target.display(),
+            link_name.display()
+        )
+    } else {
+        symlink(&target, &link_name).with_context(|| {
+            format!(
+                "[ENV] Failed to symlink {} to {}",
+                link_name.display(),
+                target.display()
+            )
+        })?;
+    }
+
+    println!(
+        "[ENV] linked {} to {}",
+        link_name.display(),
+        target.display()
+    );
+
+    Ok(())
+}
+
 }
