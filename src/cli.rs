@@ -160,7 +160,12 @@ pub enum LaTeXCommands {
     },
 
     /// Copy a template into the current directory
+    ///
+    /// Can be with or without the `template-` and/or `.tex`
     Template {
+        /// Template name
+        template: PathBuf,
+
         /// Destination filename. Defaults to the configured template name
         filename: Option<PathBuf>,
     },

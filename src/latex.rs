@@ -1,4 +1,9 @@
-use std::{collections::HashSet, env, fs, os::unix::fs::symlink, path::Path};
+use std::{
+    collections::HashSet,
+    env, fs,
+    os::unix::fs::symlink,
+    path::{Path, PathBuf},
+};
 
 use anyhow::{Context, Result, bail};
 use colored::{ColoredString, Colorize};
@@ -9,16 +14,20 @@ use crate::{
 };
 
 pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
+    println!("Default Editor: {:?}", context.config.editor);
+    println!("Directory: {:?}", context.latex_dir());
+    println!(
+        "Default Template Name: {:?}",
+        context.config.latex.default_tex_name
+    );
+    println!("Groups: {:?}", context.config.latex.groups);
     match action {
         LaTeXCommands::List => list(context),
         LaTeXCommands::Styles => print_styles(context),
         LaTeXCommands::Groups => print_groups(context),
         LaTeXCommands::Templates => print_templates(context),
         LaTeXCommands::Get { items } => get(context, items),
-        LaTeXCommands::Template { filename } => {
-            _ = filename;
-            Ok(())
-        }
+        LaTeXCommands::Template { template, filename } => get_template(context, template, filename),
         LaTeXCommands::Init { directory, items } => {
             _ = directory;
             _ = items;
@@ -41,15 +50,6 @@ fn special(str: &str, special: &str) -> ColoredString {
 }
 
 fn list(context: &AppContext) -> Result<()> {
-    // println!("Action: List");
-    // println!("Default Editor: {:?}", context.config.editor);
-    // println!("Directory: {:?}", context.latex_dir());
-    // println!(
-    //     "Default Template Name: {:?}",
-    //     context.config.latex.default_tex_name
-    // );
-    // println!("Groups: {:?}", context.config.latex.groups);
-
     print_styles(&context)?;
     println!();
     print_groups(&context)?;
@@ -223,7 +223,10 @@ fn link_style(latex_dir: &Path, dest_dir: &Path, style_name: &str) -> Result<boo
     let dest = dest_dir.join(style_name);
 
     if !&source.exists() {
-        bail!("Style file `{}` not found", source.display().to_string().red());
+        bail!(
+            "Style file `{}` not found",
+            source.display().to_string().red()
+        );
     }
 
     if dest.exists() || dest.symlink_metadata().is_ok() {
@@ -245,11 +248,85 @@ fn link_style(latex_dir: &Path, dest_dir: &Path, style_name: &str) -> Result<boo
         )
     })?;
 
-    println!(
-        "{} -> {}",
-        style_name.bold(),
-        source.display(),
-    );
+    println!("{} -> {}", style_name.bold(), source.display(),);
 
     Ok(true)
+}
+
+fn get_template(context: &AppContext, template: PathBuf, filename: Option<PathBuf>) -> Result<()> {
+    let latex_dir = context.latex_dir();
+    let current_dir = env::current_dir().context("Could not determine current directory")?;
+
+    let source = resolve_template_path(&latex_dir, &template)?;
+    let destination = resolve_destination(context, &current_dir, filename)?;
+
+    if let Some(parent) = destination.parent() {
+        fs::create_dir_all(parent)
+            .with_context(|| format!("Failed to create directory {}", parent.display()))?;
+    }
+
+    fs::copy(&source, &destination).with_context(|| {
+        format!(
+            "Failed to copy template {} -> {}",
+            source.display(),
+            destination.display(),
+        )
+    })?;
+
+    println!(
+        "{} -> {}",
+        source.file_name().unwrap().to_string_lossy(),
+        destination.display(),
+    );
+
+    Ok(())
+}
+
+fn resolve_template_path(latex_dir: &Path, template: &Path) -> Result<PathBuf> {
+    let name = template
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or_else(|| anyhow::anyhow!("Invalid template name"))?;
+
+    let candidates = [
+        name.to_string(),
+        format!("{name}.tex"),
+        format!("template-{name}"),
+        format!("template-{name}.tex"),
+    ];
+
+    for candidate in candidates {
+        let path = latex_dir.join(&candidate);
+        if path.is_file() {
+            return Ok(path);
+        }
+    }
+
+    bail!("Template `{}` not found in {}", name, latex_dir.display(),)
+}
+
+fn resolve_destination(
+    context: &AppContext,
+    current_dir: &Path,
+    filename: Option<PathBuf>,
+) -> Result<PathBuf> {
+    let default_name = &context.config.latex.default_tex_name;
+
+    match filename {
+        None => Ok(current_dir.join(default_name)),
+
+        Some(path) => {
+            let path = if path.is_absolute() {
+                path
+            } else {
+                current_dir.join(path)
+            };
+
+            if path.is_dir() {
+                return Ok(path.join(default_name));
+            }
+
+            Ok(path)
+        }
+    }
 }
