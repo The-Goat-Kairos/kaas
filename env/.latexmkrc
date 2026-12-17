@@ -1,1 +1,3 @@
-$pdf_previewer = 'firefox %O %S';
+$pdf_previewer = "start xpdf -remote %R %O 'openFile('%S')'";
+$pdf_update_method = 4;
+$pdf_update_command = "xpdf -remote %R reload";

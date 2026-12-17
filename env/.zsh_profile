@@ -1,15 +1,20 @@
-# My dear proj command
-proj() {
-	if [[ -z "$1" ]]; then
-		cd "/home/kairos/Projects"
-	else
-		cd "/home/kairos/Projects/$1"
-	fi
-    ls
-}
-compdef _proj proj
-zstyle ':completion:*:cd:proj:*' tag-order local-directories format '%F{green}-- %d --%f'
-zstyle ':completion:*:cd:proj:*' local-directories /home/kairos/Projects format '%F{green}-- %d --%f'
+setopt globdots
+export XDG_CONFIG_HOME=$HOME/.config
+VIM="nvim"
+
+bindkey -s ^f "tmux-sessionizer\n"
+
+alias gs="git status"
+alias woman="man"
+alias 'bim'='vim'
+alias 'nbim'='nvim'
+alias ':e'="nvim ."
+alias ':q'="exit"
+alias ':i'='ghci'
+alias 'today'='date +"%A %d/%m/%Y %H:%M:%S %Z (%:z)"'
+alias 'asciiquarium'='/home/kairos/opt/asciiquarium/asciiquarium'
+alias 'ls'='ls -a --color=auto'
+alias 'ok'='return 0'
 
 todo() {
     if [[ "$1" == "-e" || "$1" == "--edit" ]]; then
@@ -19,15 +24,76 @@ todo() {
     fi
 }
 
+export GOPATH=$HOME/go
+export GIT_EDITOR=$VIM
+export PATH=$PATH:~/.local/zig
+
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+addToPath() {
+    if [[ "$PATH" != *"$1"* ]]; then
+        export PATH=$PATH:$1
+    fi
+}
+
+addToPathFront() {
+    if [[ ! -z "$2" ]] || [[ "$PATH" != *"$1"* ]]; then
+        export PATH=$1:$PATH
+    fi
+}
+
+addToPathFront $HOME/.local/scripts
+addToPathFront $HOME/XPDFReader
+addToPathFront $HOME/.local/bin
+addToPathFront $HOME/.local/npm/bin
+addToPathFront $HOME/.nimble/bin
+
+addToPath $HOME/.local/go/bin
+addToPath $HOME/dev/tmux-sessionizer
+addToPath $HOME/opt/gf/bin
+
+# Proj Command
+proj() {
+	if [[ -z "$1" ]]; then
+		cd "/home/kairos/Documents/Projects"
+	else
+		cd "/home/kairos/Documents/Projects/$1"
+	fi
+    ls
+}
+compdef _proj proj
+zstyle ':completion:*:cd:proj:*' tag-order local-directories format '%F{green}-- %d --%f'
+zstyle ':completion:*:cd:proj:*' local-directories /home/kairos/Documents/Projects format '%F{green}-- %d --%f'
+
+# man colours (made by dave eddy and grml.org - https://gist.github.com/bahamas10/542875bb47990933638d2b7dfaa501bf)
+export LESS_TERMCAP_mb=$'\e[1;31m'
+export LESS_TERMCAP_md=$'\e[1;31m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[1;33;44m'
+export LESS_TERMCAP_ue=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[4;1;32m'
+export LESS_TERMCAP_mr=$'\e[7m'
+export LESS_TERMCAP_mh=$'\e[2m'
+export LESS_TERMCAP_ZN=$'\e[74m'
+export LESS_TERMCAP_ZV=$'\e[75m'
+export LESS_TERMCAP_ZO=$'\e[73m'
+export LESS_TERMCAP_ZW=$'\e[75m'
+export MANPAGER='less'
+
 interfaces() {
 	node <<-EOF
 	var os = require('os');
 	var i = os.networkInterfaces();
 	Object.keys(i).forEach(function(name) {
 		i[name].forEach(function(int) {
-			if (int.family === 'IPv4') {
-				console.log('%s: %s', name, int.address);
-			}
+			if (int.family === 'IPv4') { console.log('IPv4 %s: %s', name, int.address); }
+		});
+	});
+    console.log("=============================================");
+	Object.keys(i).forEach(function(name) {
+		i[name].forEach(function(int) {
+			if (int.family === 'IPv6') { console.log('IPv6 %s: %s', name, int.address); }
 		});
 	});
 	EOF
@@ -39,45 +105,6 @@ colors() {
 		printf "\x1b[38;5;${i}mcolor %d\n" "$i"
 	done
 	tput sgr0
-}
-
-# Hacking in C supporting functions
-# Function that reverses the order of bytes on stdin
-revbytes () {
-	python3 -c "import sys;sys.stdout.buffer.write(sys.stdin.buffer.read()[::-1])"
-}
-
-# Function that parses a hexadecimal memory dump or argument back
-# into bytes and then hexdumps them for easier viewing.
-rexxd () {
-	if [ "$#" -gt 0 ]
-	then
-		printf %s "$@" | xxd -r -p | xxd
-	else
-		xxd -r -p | xxd
-	fi
-}
-
-# Function that parses a hexadecimal input or argument into bytes
-# and then outputs those bytes in reverse order.
-revaddr () {
-	if [ "$#" -gt 0 ]
-	then
-		printf %s "$@" | xxd -r -p | revbytes
-	else
-		xxd -r -p | revbytes
-	fi
-}
-
-# Function that repeats its first argument string N times
-# (N being its second argument).
-spamf () {
-	if [ "$#" -ne 2 ]
-	then
-		printf "Usage: spamf <formatstring> <count>\n" 1>&2
-	else
-		python3 -c "print(\"${1}\"*${2}, end=\"\")"
-	fi
 }
 
 # Calculate average of input numbers:
@@ -129,4 +156,49 @@ min() {
 # cat data.txt | field 3 | total
 total() {
 	awk -F "${2:- }" "{ s += \$${1:-1} } END { print s }"
+}
+
+# Frequency Count:
+# cat data | freq
+freq() {
+	sort | uniq -c | sort -n
+}
+
+# Hacking in C supporting functions
+# Function that reverses the order of bytes on stdin
+revbytes () {
+	python3 -c "import sys;sys.stdout.buffer.write(sys.stdin.buffer.read()[::-1])"
+}
+
+# Function that parses a hexadecimal memory dump or argument back
+# into bytes and then hexdumps them for easier viewing.
+rexxd () {
+	if [ "$#" -gt 0 ]
+	then
+		printf %s "$@" | xxd -r -p | xxd
+	else
+		xxd -r -p | xxd
+	fi
+}
+
+# Function that parses a hexadecimal input or argument into bytes
+# and then outputs those bytes in reverse order.
+revaddr () {
+	if [ "$#" -gt 0 ]
+	then
+		printf %s "$@" | xxd -r -p | revbytes
+	else
+		xxd -r -p | revbytes
+	fi
+}
+
+# Function that repeats its first argument string N times
+# (N being its second argument).
+spamf () {
+	if [ "$#" -ne 2 ]
+	then
+		printf "Usage: spamf <formatstring> <count>\n" 1>&2
+	else
+		python3 -c "print(\"${1}\"*${2}, end=\"\")"
+	fi
 }

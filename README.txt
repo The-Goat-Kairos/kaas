@@ -1,10 +1,10 @@
 # KAAS
 ### Short for Kairos' Awesome Automated System
 
+Created using Rust and compiled to an executable that can be run on servers.
+If I want to modify the app, I would need to install rust but otherwise I won't, hopefully.
+
 git submodule add https://github.com/The-Goat-Kairos/nvim-config.git env/.config/nvim
-
-Will be built in RUST and compiled to an executable that can be run on servers. If I want to modify the app, I would need rustc but otherwise I won't.
-
 
 Capabilities:
     - Installation Script that will (kaas init):
@@ -46,16 +46,6 @@ Capabilities:
         - kaas net check HOST
 
     - MUSIC PLAYER
-
-    - Diagnostics
-        - kaas report # Collect a system snapshot
-        - kaas report --json
-        - kaas disk
-        - kaas mounts
-
-        - kaas top # Find high memory or CPU usage
-        - kaas proc NAME
-        - kaas resources # Inspect load, memory, swap and disk i/o use
 
     - Later I want to check the history of what kaas has done
         - kaas history

@@ -1,144 +1,128 @@
-# ============================================================================
-# Random Setup
-# ============================================================================
-[ -f "/home/kairos/.ghcup/env" ] && . "/home/kairos/.ghcup/env" # ghcup-env
+export ZSH="$HOME/.oh-my-zsh"
 
-export XDG_CONFIG_HOME=$HOME/.config
-export VIM='nvim'
-export EDITOR='nvim'
-export PAGER='less'
-export LSCOLORS='ExGxbEaECxxEhEhBaDaCaD'
+ZSH_THEME="robbyrussell"
 
-# Tmux-Sessionizer made by the primeagen is incredible
-bindkey -s ^f "tmux-sessionizer\n"
+# This was my beloved 'proj' command but it became useless after tmux-sessionizer
+autoload -U compinit; compinit
+_proj() {
+  local projects_dir="$HOME/Documents/Projects"
+  local -a dirs
 
-alias gs="git status"
-alias woman="man"
-alias ':e'="nvim ."
-alias ':q'="exit"
-alias 'today'='date +"%A %d/%m/%Y %H:%M:%S %Z (%:z)"'
+  dirs=(${projects_dir}/*(/:t))
+  compset -P ''
 
-# Stole these commands from ZSH
-alias ..='echo "cd .."; cd ..'
-alias ...=../..
-alias ....=../../..
-alias .....=../../../..
-alias ......=../../../../..
-
-# Try to alias grep to use colours
-grep --color=auto < /dev/null &>/dev/null &&
-    alias grep='grep --color=auto'
-
-alias l='ls -lah'
-alias la='ls -lAh'
-alias ll='ls -lh'
-alias ls='ls --color=tty'
-alias lsa='ls -lah'
-
-# Enable color support of ls
-if ls --color=auto &>/dev/null; then
-    alias ls='ls -p --color=auto'
-else
-    alias ls='ls -p -G'
-fi
-
-# I have no idea if this works but something something fzf
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-
-setopt cdspell
-setopt checkwinsize
-setopt extendedglob
-setopt autocd
-setopt correct
-
-# ============================================================================
-# Terminal Styling
-# ============================================================================
-# manpage styling, stolen from Dave Eddy (https://github.com/bahamas10/dotfiles)
-export LESS_TERMCAP_mb=$'\e[1;31m'
-export LESS_TERMCAP_md=$'\e[1;31m'
-export LESS_TERMCAP_me=$'\e[0m'
-export LESS_TERMCAP_se=$'\e[0m'
-export LESS_TERMCAP_so=$'\e[1;33;44m'
-export LESS_TERMCAP_ue=$'\e[0m'
-export LESS_TERMCAP_us=$'\e[4;1;32m'
-export LESS_TERMCAP_mr=$'\e[7m'
-export LESS_TERMCAP_mh=$'\e[2m'
-export LESS_TERMCAP_ZN=$'\e[74m'
-export LESS_TERMCAP_ZV=$'\e[75m'
-export LESS_TERMCAP_ZO=$'\e[73m'
-export LESS_TERMCAP_ZW=$'\e[75m'
-export MANPAGER='less'
-
-# Shamelessly stolen from Dave Eddy  (https://github.com/bahamas10/dotfiles)
-typeset -A COLORS256
-typeset -a PROMPT_COLORS
-COLORS256[0]=$(tput setaf 1)
-COLORS256[256]=$(tput sgr0)
-COLORS256[257]=$(tput bold)
-
-set_prompt_colors() {
-    local h=${1:-0}
-    local color i j=0
-
-    for i in {22..231}; do
-        (( i % 30 == h )) || continue
-
-        if [[ -z $COLOR256[$i] ]]; then
-            COLOR256[$i]=$(tput setaf "$i")
-        fi
-        PROMPT_COLORS[$j]=$COLOR256[$i]
-        (( j++ ))
-    done
+  _values 'project directories' $dirs
+  #_arguments "1:project directory:($(ls -1d $projects_dir/*/ 2>/dev/null | xargs -n1 basename))"
 }
 
-# [(exit code)] <hostname> <uname> <cwd> [<git branch>]] $
+# Set list of themes to pick from when loading at random
+# Setting this variable when ZSH_THEME=random will cause zsh to load
+# a theme from this variable instead of looking in $ZSH/themes/
+# If set to an empty array, this variable will have no effect.
+# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
 
-# Exit code of last process
-PS1='$(ret=$?; (( ret != 0 )) && echo "%F{red}($ret)%f ")'
+# Uncomment the following line to use case-sensitive completion.
+# CASE_SENSITIVE="true"
 
-# hostname
-PS1+='%F{${PROMPT_COLORS[3]}}%m '
-# uname
-PS1+='%F{${PROMPT_COLORS[2]}}$(uname | tr "[:upper:]" "[:lower:]") '
-# cwd
-PS1+='%F{${PROMPT_COLORS[5]}}%~ '
+# Uncomment the following line to use hyphen-insensitive completion.
+# Case-sensitive completion must be off. _ and - will be interchangeable.
+# HYPHEN_INSENSITIVE="true"
 
-# Git branch
-PS1+='$(branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null);
-       [[ -n $branch ]] && echo "%F{${PROMPT_COLORS[2]}}(%F{${PROMPT_COLORS[3]}}git:$branch%F{${PROMPT_COLORS[2]}}") ")'
+# Uncomment one of the following lines to change the auto-update behavior
+# zstyle ':omz:update' mode disabled  # disable automatic updates
+# zstyle ':omz:update' mode auto      # update automatically without asking
+# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
 
-# Final $
-PS1+='%F{${PROMPT_COLORS[0]}}$ %f'
+# Uncomment the following line to change how often to auto-update (in days).
+# zstyle ':omz:update' frequency 13
 
-set_prompt_colors_24
-# ============================================================================
-# Commands
-# ============================================================================
+# Uncomment the following line if pasting URLs and other text is messed up.
+# DISABLE_MAGIC_FUNCTIONS="true"
 
-# .zsh_profile holds all of my commands
+# Uncomment the following line to disable colors in ls.
+# DISABLE_LS_COLORS="true"
+
+# Uncomment the following line to disable auto-setting terminal title.
+# DISABLE_AUTO_TITLE="true"
+
+# Uncomment the following line to enable command auto-correction.
+# ENABLE_CORRECTION="true"
+
+# Uncomment the following line to display red dots whilst waiting for completion.
+# You can also set it to another string to have that shown instead of the default red dots.
+# e.g. COMPLETION_WAITING_DOTS="%F{yellow}waiting...%f"
+# Caution: this setting can cause issues with multiline prompts in zsh < 5.7.1 (see #5765)
+# COMPLETION_WAITING_DOTS="true"
+
+# Uncomment the following line if you want to disable marking untracked files
+# under VCS as dirty. This makes repository status check for large repositories
+# much, much faster.
+# DISABLE_UNTRACKED_FILES_DIRTY="true"
+
+# Uncomment the following line if you want to change the command execution time
+# stamp shown in the history command output.
+# You can set one of the optional three formats:
+# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
+# or set a custom format using the strftime function format specifications,
+# see 'man strftime' for details.
+HIST_STAMPS="dd.mm.yyyy"
+
+# Would you like to use another custom folder than $ZSH/custom?
+# ZSH_CUSTOM=/path/to/new-custom-folder
+
+# Which plugins would you like to load?
+# Standard plugins can be found in $ZSH/plugins/
+# Custom plugins may be added to $ZSH_CUSTOM/plugins/
+# Example format: plugins=(rails git textmate ruby lighthouse)
+# Add wisely, as too many plugins slow down shell startup.
+plugins=()
+
+source $ZSH/oh-my-zsh.sh
+
+# User configuration
+
+# export MANPATH="/usr/local/man:$MANPATH"
+
+# You may need to manually set your language environment
+# export LANG=en_US.UTF-8
+
+# Preferred editor for local and remote sessions
+# if [[ -n $SSH_CONNECTION ]]; then
+#   export EDITOR='vim'
+# else
+#   export EDITOR='nvim'
+# fi
+
+# Compilation flags
+# export ARCHFLAGS="-arch $(uname -m)"
+
+# Set personal aliases, overriding those provided by Oh My Zsh libs,
+# plugins, and themes. Aliases can be placed here, though Oh My Zsh
+# users are encouraged to define aliases within a top-level file in
+# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
+# - $ZSH_CUSTOM/aliases.zsh
+# - $ZSH_CUSTOM/macos.zsh
+# For a full list of active aliases, run `alias`.
+#
+# Example aliases
+# alias zshconfig="mate ~/.zshrc"
+# alias ohmyzsh="mate ~/.oh-my-zsh"
+
 source ~/.zsh_profile
 
-addToPathFront() {
-    if [[ -n "$1" && ":$PATH:" != *":$1:"* ]]; then
-        export PATH="$1:$PATH"
-    fi
-}
+# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
+[[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-addToPath() {
-    if [[ -n "$1" && ":$PATH:" != *":$1:"* ]]; then
-        export PATH="$PATH:$1"
-    fi
-}
+[ -f "/home/kairos/.ghcup/env" ] && . "/home/kairos/.ghcup/env" # ghcup-env
+#export NVM_DIR="$HOME/.nvm"
+#[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+#[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-# ============================================================================
-# Path Setup
-# ============================================================================
+cosmic-ext-window-helper maximize true "app_id='com.system76.CosmicTerm' and not is_maximized"
+if [ $? -ne 0 ]; then
+    clear;
+    return 0;
+fi
 
-addToPathFront $HOME/.local/scripts
-addToPathFront $HOME/.local/bin
-#addToPathFront $HOME/.local/npm/bin
-#addToPath $HOME/.local/go/bin
-#addToPath $HOME/kaas/tmux-sessionizer
-addToPath $HOME/opt/gf/bin
-
+# opam configuration
+[[ ! -r /home/kairos/.opam/opam-init/init.zsh ]] || source /home/kairos/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null
