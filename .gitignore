@@ -1,3 +1,5 @@
 /target
 /LaTeX/*/imfiles
+/LaTeX/Examples/imfiles
+/LaTeX/imfiles
 *.synctex.gz
