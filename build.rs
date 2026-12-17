@@ -1,30 +1,18 @@
 use clap::CommandFactory;
-use std::env;
-use std::fs;
-use std::path::PathBuf;
+use std::{env, fs, path::PathBuf};
 
 #[path = "src/cli.rs"]
 mod cli;
 
-fn main() -> std::io::Result<()> {
-    let out_dir = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let manifest_dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let man1_dir = manifest_dir.join("target/man/man1");
 
-    let man_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("target/man");
-    fs::create_dir_all(&man_dir)?;
+    fs::create_dir_all(&man1_dir)?;
 
-    let cmd = cli::Cli::command();
+    let command = cli::Cli::command();
+    clap_mangen::generate_to(command, &man1_dir)?;
 
-    clap_mangen::generate_to(cmd, &man_dir)?;
-
-    for entry in fs::read_dir(&man_dir)? {
-        let entry = entry?;
-        let path = entry.path();
-        if path.extension().map(|e| e == "1").unwrap_or(false) {
-            let file_name = path.file_name().unwrap();
-            fs::copy(&path, out_dir.join(file_name))?;
-        }
-    }
-
-    println!("cargo:warning=Man pages generated in target/man/");
+    println!("cargo:rerun-if-changed=src/cli.rs");
     Ok(())
 }

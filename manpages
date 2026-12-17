@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+mkdir -p ~/.local/share/man/man1
+cp target/man/man1/*.1 ~/.local/share/man/man1/
+mandb -q ~/.local/share/man 2>/dev/null || true
