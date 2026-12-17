@@ -132,7 +132,7 @@ impl FromStr for LatexSelector {
 impl fmt::Display for LatexSelector {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Style(name) => write!(f, "{name}"),
+            Self::Style(name) => write!(f, "style:{name}"),
             Self::Group(name) => write!(f, "group:{name}"),
         }
     }
@@ -148,6 +148,9 @@ pub enum LaTeXCommands {
 
     /// Shows all configured style groups
     Groups,
+
+    /// Shows all available template files
+    Templates,
 
     /// Add a style or group to the current directory
     Get {

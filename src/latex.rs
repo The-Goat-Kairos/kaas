@@ -1,20 +1,42 @@
-use std::fs;
+use std::{collections::HashSet, env, fs, os::unix::fs::symlink, path::Path};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use colored::{ColoredString, Colorize};
 
-use crate::{AppContext, cli::{LaTeXCommands}};
+use crate::{
+    AppContext,
+    cli::{LaTeXCommands, LatexSelector},
+};
 
 pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
     match action {
-        LaTeXCommands::List => {list(context)}
-        LaTeXCommands::Styles => {Ok(())}
-        LaTeXCommands::Groups => {Ok(())}
-        LaTeXCommands::Get { items } => {_ = items; Ok(())}
-        LaTeXCommands::Template { filename } => {_ = filename; Ok(())}
-        LaTeXCommands::Init { directory, items } => {_ = directory; _ = items; Ok(())}
-        LaTeXCommands::Status => {Ok(())}
-        LaTeXCommands::Edit { style } => {_ = style; Ok(())}
+        LaTeXCommands::List => list(context),
+        LaTeXCommands::Styles => print_styles(context),
+        LaTeXCommands::Groups => print_groups(context),
+        LaTeXCommands::Templates => print_templates(context),
+        LaTeXCommands::Get { items } => get(context, items),
+        LaTeXCommands::Template { filename } => {
+            _ = filename;
+            Ok(())
+        }
+        LaTeXCommands::Init { directory, items } => {
+            _ = directory;
+            _ = items;
+            Ok(())
+        }
+        LaTeXCommands::Status => Ok(()),
+        LaTeXCommands::Edit { style } => {
+            _ = style;
+            Ok(())
+        }
+    }
+}
+
+fn special(str: &str, special: &str) -> ColoredString {
+    if str == special {
+        return str.bold();
+    } else {
+        return str.normal();
     }
 }
 
@@ -22,24 +44,22 @@ fn list(context: &AppContext) -> Result<()> {
     println!("Action: List");
     println!("Default Editor: {:?}", context.config.editor);
     println!("Directory: {:?}", context.latex_dir());
-    println!("Default Template Name: {:?}", context.config.latex.default_tex_name);
+    println!(
+        "Default Template Name: {:?}",
+        context.config.latex.default_tex_name
+    );
     println!("Groups: {:?}", context.config.latex.groups);
 
     print_styles(&context)?;
     println!();
     print_groups(&context)?;
+    println!();
+    print_templates(&context)?;
 
     Ok(())
 }
 
-fn special(str: &str, special: &str) -> ColoredString {
-   if str == special {
-        return str.bold();
-   } else {
-        return str.normal();
-   }
-}
-
+// This function prints all style files in the LaTeX directory
 fn print_styles(context: &AppContext) -> Result<()> {
     let dir = context.latex_dir();
     let mut styles: Vec<String> = fs::read_dir(&dir)
@@ -56,7 +76,7 @@ fn print_styles(context: &AppContext) -> Result<()> {
                 None
             }
         })
-    .collect();
+        .collect();
 
     styles.sort();
 
@@ -72,6 +92,7 @@ fn print_styles(context: &AppContext) -> Result<()> {
     Ok(())
 }
 
+// This function finds all groups and their files as defined in configuration.toml
 fn print_groups(context: &AppContext) -> Result<()> {
     let groups = &context.config.latex.groups;
 
@@ -94,4 +115,141 @@ fn print_groups(context: &AppContext) -> Result<()> {
     }
 
     Ok(())
+}
+
+// This function finds all .tex files in the LaTeX directory that start with `template`
+fn print_templates(context: &AppContext) -> Result<()> {
+    let dir = context.latex_dir();
+    let mut styles: Vec<String> = fs::read_dir(&dir)
+        .with_context(|| format!("Failed to read LaTeX directory {}", dir.display()))?
+        .filter_map(|entry| {
+            let entry = entry.ok()?;
+            let path = entry.path();
+            let name = path.file_name()?.to_str()?;
+
+            if name.starts_with("template-") && path.extension().is_some_and(|ext| ext == "tex") {
+                Some(name.to_owned())
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    styles.sort();
+
+    println!("Templates:");
+    if styles.is_empty() {
+        println!("  (none found)");
+    } else {
+        for style in &styles {
+            println!("  - {}", special(style, "example-blank.tex"));
+        }
+    }
+
+    Ok(())
+}
+
+fn get(context: &AppContext, items: Vec<LatexSelector>) -> Result<()> {
+    let latex_dir = context.latex_dir();
+    let current_dir = env::current_dir().context("Could not determine current directory")?;
+
+    let mut styles_to_link: HashSet<String> = HashSet::new();
+
+    for item in items {
+        match item {
+            LatexSelector::Style(name) => {
+                styles_to_link.insert(normalize_style_name(&name));
+            }
+            LatexSelector::Group(name) => match context.config.latex.groups.get(&name) {
+                Some(members) => {
+                    for member in members {
+                        styles_to_link.insert(normalize_style_name(member));
+                    }
+                }
+                None => {
+                    eprintln!(
+                        "{} Group '{}' not found",
+                        "error".red().bold(),
+                        normalize_style_name(&name)
+                    );
+                }
+            },
+        }
+    }
+
+    if styles_to_link.is_empty() {
+        println!("Nothing to do lol");
+        return Ok(());
+    }
+
+    let mut success = 0;
+    let mut failed = 0;
+
+    for style in styles_to_link {
+        match link_style(&latex_dir, &current_dir, &style) {
+            Ok(true) => success += 1,
+            Ok(false) => {}
+            Err(e) => {
+                eprintln!("{} {}", "error:".red().bold(), e);
+                failed += 1;
+            }
+        }
+    }
+
+    println!();
+    println!(
+        "Linked: {}, Failed: {}",
+        success.to_string().green(),
+        if failed > 0 {
+            failed.to_string().red()
+        } else {
+            failed.to_string().normal()
+        }
+    );
+
+    Ok(())
+}
+
+fn normalize_style_name(name: &str) -> String {
+    if name.ends_with(".sty") {
+        name.to_string()
+    } else {
+        format!("{name}.sty")
+    }
+}
+
+fn link_style(latex_dir: &Path, dest_dir: &Path, style_name: &str) -> Result<bool> {
+    let source = latex_dir.join(style_name);
+    let dest = dest_dir.join(style_name);
+
+    if !&source.exists() {
+        bail!("Style file `{}` not found", source.display().to_string().red());
+    }
+
+    if dest.exists() || dest.symlink_metadata().is_ok() {
+        if dest.is_symlink() {
+            if let Ok(current_target) = fs::read_link(&dest) {
+                if current_target == source {
+                    println!("{} is already linked", style_name.green());
+                    return Ok(false);
+                }
+            }
+        }
+    }
+
+    symlink(&source, &dest).with_context(|| {
+        format!(
+            "Failed to create symlink {} -> {}",
+            dest.display().to_string().bold(),
+            source.display(),
+        )
+    })?;
+
+    println!(
+        "{} -> {}",
+        style_name.bold(),
+        source.display(),
+    );
+
+    Ok(true)
 }
