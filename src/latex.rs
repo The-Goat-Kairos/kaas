@@ -41,14 +41,14 @@ fn special(str: &str, special: &str) -> ColoredString {
 }
 
 fn list(context: &AppContext) -> Result<()> {
-    println!("Action: List");
-    println!("Default Editor: {:?}", context.config.editor);
-    println!("Directory: {:?}", context.latex_dir());
-    println!(
-        "Default Template Name: {:?}",
-        context.config.latex.default_tex_name
-    );
-    println!("Groups: {:?}", context.config.latex.groups);
+    // println!("Action: List");
+    // println!("Default Editor: {:?}", context.config.editor);
+    // println!("Directory: {:?}", context.latex_dir());
+    // println!(
+    //     "Default Template Name: {:?}",
+    //     context.config.latex.default_tex_name
+    // );
+    // println!("Groups: {:?}", context.config.latex.groups);
 
     print_styles(&context)?;
     println!();
@@ -142,7 +142,7 @@ fn print_templates(context: &AppContext) -> Result<()> {
         println!("  (none found)");
     } else {
         for style in &styles {
-            println!("  - {}", special(style, "example-blank.tex"));
+            println!("  - {}", special(style, "template-blank.tex"));
         }
     }
 
