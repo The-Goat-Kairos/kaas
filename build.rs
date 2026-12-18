@@ -13,6 +13,5 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let command = cli::Cli::command();
     clap_mangen::generate_to(command, &man1_dir)?;
 
-    println!("cargo:rerun-if-changed=src/cli.rs");
     Ok(())
 }
