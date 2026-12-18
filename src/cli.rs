@@ -171,13 +171,19 @@ pub enum LaTeXCommands {
     },
 
     /// Initialize a LaTeX project
+    ///
+    /// Creates the directory if DIRECTORY already exists,
+    /// otherwise it adds the files into DIRECTORY
+    ///
+    /// Automatically generates a folder that contains the blank template
+    /// and `mycommands.sty` along with any specified files ITEMS
     Init {
-        /// Project directory. Use '.' for the current directory
+        /// Project directory
         #[arg(default_value = ".", value_name = "DIRECTORY")]
         directory: PathBuf,
 
         /// Style names or group:name (also accepts g:name)
-        #[arg(value_name = "ITEM")]
+        #[arg(value_name = "ITEMS")]
         items: Vec<LatexSelector>,
     },
 

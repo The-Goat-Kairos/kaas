@@ -1,8 +1,5 @@
 use std::{
-    collections::HashSet,
-    env, fs,
-    os::unix::fs::symlink,
-    path::{Path, PathBuf},
+    collections::HashSet, env, fs, os::unix::fs::symlink, path::{Path, PathBuf},
 };
 
 use anyhow::{Context, Result, bail};
@@ -28,11 +25,7 @@ pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
         LaTeXCommands::Templates => print_templates(context),
         LaTeXCommands::Get { items } => get(context, items),
         LaTeXCommands::Template { template, filename } => get_template(context, template, filename),
-        LaTeXCommands::Init { directory, items } => {
-            _ = directory;
-            _ = items;
-            Ok(())
-        }
+        LaTeXCommands::Init { directory, items } => init(context, directory, items),
         LaTeXCommands::Status => Ok(()),
         LaTeXCommands::Edit { style } => {
             _ = style;
@@ -312,21 +305,34 @@ fn resolve_destination(
 ) -> Result<PathBuf> {
     let default_name = &context.config.latex.default_tex_name;
 
-    match filename {
-        None => Ok(current_dir.join(default_name)),
+    let path = match filename {
+        None => current_dir.join(default_name),
+        Some(path) if path.is_absolute() => path,
+        Some(path) => current_dir.join(path),
+    };
 
-        Some(path) => {
-            let path = if path.is_absolute() {
-                path
-            } else {
-                current_dir.join(path)
-            };
-
-            if path.is_dir() {
-                return Ok(path.join(default_name));
-            }
-
-            Ok(path)
-        }
+    if path.is_dir() {
+        return Ok(path.join(default_name));
     }
+
+    let mut path = path;
+
+    if path.extension().is_none_or(|ext| ext != "tex") {
+        path.set_extension("tex");
+    }
+
+    Ok(path)
 }
+
+fn init(
+    context: &AppContext,
+    dir: PathBuf,
+    files: Vec<LatexSelector>,
+) -> Result<()> {
+    _ = context;
+    _ = dir;
+    _ = files;
+
+    Ok(())
+}
+
