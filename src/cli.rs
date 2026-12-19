@@ -78,9 +78,6 @@ pub enum Commands {
         #[command(subcommand)]
         action: LaTeXCommands,
     },
-
-    /// Gets the action history of `kaas`
-    History, // There are more commands here later
 }
 
 #[derive(Debug, Clone, ValueEnum)]

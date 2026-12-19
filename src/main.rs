@@ -73,8 +73,6 @@ fn main() -> Result<()> {
             // LaTeXCommands::Status => {}
             // LaTeXCommands::Edit { style } => {}
         },
-
-        Commands::History {} => {}
     }
 
     Ok(())
