@@ -197,8 +197,8 @@ pub enum LaTeXCommands {
         items: Vec<LatexSelector>,
     },
 
-    /// Shows all links to Kaas LaTeX files
-    Status,
+    // /// Shows all links to Kaas LaTeX files
+    // Status,
 
     /// Open a style file in the configured editor
     Edit {

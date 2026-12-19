@@ -1,20 +1,15 @@
 use std::{
-    collections::HashSet,
-    env, fs,
-    os::unix::fs::symlink,
-    path::{Path, PathBuf},
+    collections::HashSet, env, fs, os::unix::{fs::symlink}, path::{Path, PathBuf},
 };
 
 use anyhow::{Context, Result, bail};
 use colored::{ColoredString, Colorize};
 
 use crate::{
-    AppContext,
-    cli::{LaTeXCommands, LatexSelector},
+    AppContext, cli::{LaTeXCommands, LatexSelector},
 };
 
 pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
-    println!("Default Editor: {:?}", context.config.editor);
     match action {
         LaTeXCommands::List => list(context),
         LaTeXCommands::Styles => print_styles(context),
@@ -28,11 +23,8 @@ pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
             template,
             items,
         } => init(context, directory, name, template, items),
-        LaTeXCommands::Status => Ok(()),
-        LaTeXCommands::Edit { style } => {
-            _ = style;
-            Ok(())
-        }
+        // LaTeXCommands::Status => Ok(()),
+        LaTeXCommands::Edit { style } => edit(context, style),
     }
 }
 
@@ -426,4 +418,45 @@ fn init(
     );
 
     Ok(())
+}
+
+fn edit(context: &AppContext, name: String) -> Result<()> {
+    let latex_dir = context.latex_dir();
+    let editor = &context.config.editor;
+
+    let file = resolve_editable_file(&latex_dir, &name)?;
+
+    let status = std::process::Command::new(editor)
+        .arg(&file)
+        .status()
+        .with_context(|| format!("Failed to start editor '{}'", editor))?;
+
+    if !status.success() {
+        bail!("Editor exited with a non-zero status");
+    }
+
+    Ok(())
+}
+
+fn resolve_editable_file(latex_dir: &Path, name: &str) -> Result<PathBuf> {
+    let candidates = [
+        name.to_string(),
+        format!("{name}.sty"),
+        format!("{name}.tex"),
+        format!("template-{name}"),
+        format!("template-{name}.tex"),
+    ];
+
+    for candidate in candidates {
+        let path = latex_dir.join(&candidate);
+        if path.is_file() {
+            return Ok(path);
+        }
+    }
+
+    bail!(
+        "Could not find style or template '{}' in {}",
+        name,
+        latex_dir.display()
+    )
 }
