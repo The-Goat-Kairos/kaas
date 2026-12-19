@@ -42,7 +42,7 @@ fn main() -> Result<()> {
                 env::apply(&context, &runner)?;
             }
             EnvCommands::Status => {
-                println!("kaas env status");
+                eprintln!("`kaas env status` has not been implemented yet.");
             }
         },
 
@@ -51,12 +51,15 @@ fn main() -> Result<()> {
             commit::run(&context, &runner, Some(message))?;
         },
 
-        Commands::Music { action } => _ = action,
+        Commands::Music { action } => {
+            _ = action;
+            eprintln!("`kaas music` has not been implemented yet.");
+        },
 
         Commands::Net { action } => match action {
-            NetCommands::Status => {}
-            NetCommands::Check => {}
-            NetCommands::Routes => {}
+            NetCommands::Status => eprintln!("`kaas net status` has not been implemented yet."),
+            NetCommands::Check => eprintln!("`kaas net check` has not been implemented yet."),
+            NetCommands::Routes => eprintln!("`kaas net routes` has not been implemented yet."),
         },
 
         Commands::Latex { action } => {
@@ -71,7 +74,9 @@ fn main() -> Result<()> {
             // LaTeXCommands::Edit { style } => {}
         },
 
-        Commands::History {} => {}
+        Commands::History {} => {
+            eprintln!("`kaas history` has not been implemented yet.");
+        }
     }
 
     Ok(())
