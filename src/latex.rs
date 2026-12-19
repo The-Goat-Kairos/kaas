@@ -1,5 +1,8 @@
 use std::{
-    collections::HashSet, env, fs, os::unix::fs::symlink, path::{Path, PathBuf},
+    collections::HashSet,
+    env, fs,
+    os::unix::fs::symlink,
+    path::{Path, PathBuf},
 };
 
 use anyhow::{Context, Result, bail};
@@ -12,12 +15,6 @@ use crate::{
 
 pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
     println!("Default Editor: {:?}", context.config.editor);
-    println!("Directory: {:?}", context.latex_dir());
-    println!(
-        "Default Template Name: {:?}",
-        context.config.latex.default_tex_name
-    );
-    println!("Groups: {:?}", context.config.latex.groups);
     match action {
         LaTeXCommands::List => list(context),
         LaTeXCommands::Styles => print_styles(context),
@@ -25,7 +22,12 @@ pub fn run(context: &AppContext, action: LaTeXCommands) -> Result<()> {
         LaTeXCommands::Templates => print_templates(context),
         LaTeXCommands::Get { items } => get(context, items),
         LaTeXCommands::Template { template, filename } => get_template(context, template, filename),
-        LaTeXCommands::Init { directory, items } => init(context, directory, items),
+        LaTeXCommands::Init {
+            directory,
+            name,
+            template,
+            items,
+        } => init(context, directory, name, template, items),
         LaTeXCommands::Status => Ok(()),
         LaTeXCommands::Edit { style } => {
             _ = style;
@@ -326,13 +328,102 @@ fn resolve_destination(
 
 fn init(
     context: &AppContext,
-    dir: PathBuf,
-    files: Vec<LatexSelector>,
+    directory: PathBuf,
+    name: Option<String>,
+    template: Option<String>,
+    items: Vec<LatexSelector>,
 ) -> Result<()> {
-    _ = context;
-    _ = dir;
-    _ = files;
+    let latex_dir = context.latex_dir();
+    let current_dir = env::current_dir().context("Could not determine current directory")?;
+
+    let project_dir = if directory == Path::new(".") {
+        current_dir.clone()
+    } else if directory.is_absolute() {
+        directory
+    } else {
+        current_dir.join(directory)
+    };
+
+    if !project_dir.exists() {
+        fs::create_dir_all(&project_dir).with_context(|| {
+            format!("Failed to create project directory {}", project_dir.display().to_string().red())
+        })?;
+        println!("Created directory {}", project_dir.display().to_string().green());
+    }
+
+    let tex_name = name.unwrap_or_else(|| context.config.latex.default_tex_name.clone());
+    let tex_name = if tex_name.ends_with(".tex") {
+        tex_name
+    } else {
+        format!("{tex_name}.tex")
+    };
+    let tex_dest = project_dir.join(&tex_name);
+
+    let template_name = template.unwrap_or_else(|| "blank".to_string());
+    let source_template = resolve_template_path(&latex_dir, Path::new(&template_name))?;
+
+    fs::copy(&source_template, &tex_dest).with_context(|| {
+        format!(
+            "Failed to copy template {} -> {}",
+            source_template.display(),
+            tex_dest.display(),
+        )
+    })?;
+
+    let mut styles_to_link: HashSet<String> = HashSet::new();
+    styles_to_link.insert("mycommands.sty".to_string());
+
+    for item in items {
+        match item {
+            LatexSelector::Style(name) => {
+                styles_to_link.insert(normalize_style_name(&name));
+            }
+            LatexSelector::Group(name) => match context.config.latex.groups.get(&name) {
+                Some(members) => {
+                    for member in members {
+                        styles_to_link.insert(normalize_style_name(member));
+                    }
+                }
+                None => {
+                    eprintln!(
+                        "{} Group '{}' not found",
+                        "error".red().bold(),
+                        normalize_style_name(&name)
+                    );
+                }
+            },
+        }
+    }
+
+
+    let mut success = 0;
+    let mut failed = 0;
+
+    for style in styles_to_link {
+        match link_style(&latex_dir, &project_dir, &style) {
+            Ok(true) => success += 1,
+            Ok(false) => {}
+            Err(e) => {
+                eprintln!("{} {}", "error:".red().bold(), e);
+                failed += 1;
+            }
+        }
+    }
+
+    println!();
+    println!(
+        "Project ready in {}",
+        project_dir.display().to_string().bold()
+    );
+    println!(
+        "Linked: {}, Failed: {}",
+        success.to_string().green(),
+        if failed > 0 {
+            failed.to_string().red()
+        } else {
+            failed.to_string().normal()
+        }
+    );
 
     Ok(())
 }
-

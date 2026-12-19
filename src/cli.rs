@@ -182,6 +182,16 @@ pub enum LaTeXCommands {
         #[arg(default_value = ".", value_name = "DIRECTORY")]
         directory: PathBuf,
 
+        /// Name of the main .tex file
+        /// (defaults to the value in configuration.toml)
+        #[arg(long, short)]
+        name: Option<String>,
+
+        /// Template to use (with or without `template-` / `.tex`)
+        /// Defaults to the blank template
+        #[arg(long, short)]
+        template: Option<String>,
+
         /// Style names or group:name (also accepts g:name)
         #[arg(value_name = "ITEMS")]
         items: Vec<LatexSelector>,
