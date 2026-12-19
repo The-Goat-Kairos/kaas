@@ -44,9 +44,6 @@ fn main() -> Result<()> {
             EnvCommands::Status => {
                 println!("kaas env status");
             }
-            EnvCommands::Commit => {
-                println!("kaas env commit");
-            }
         },
 
         Commands::Commit { message, dryrun } => {

@@ -79,8 +79,8 @@ pub enum Commands {
         action: LaTeXCommands,
     },
 
-    /// Gets the action history of `kaas`
-    History, // There are more commands here later
+    /// Gets the action history
+    History,
 }
 
 #[derive(Debug, Clone, ValueEnum)]
@@ -97,8 +97,6 @@ pub enum EnvCommands {
     },
     /// Show the status of environment changes
     Status,
-    /// Automatically commit all environment changes
-    Commit,
 }
 
 #[derive(Subcommand)]

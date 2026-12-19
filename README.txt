@@ -18,7 +18,6 @@ Capabilities:
         - Install zsh and change the shell
 
         kaas init
-        kaas init --dirs(=true|false)       # Creates the directories
         kaas init --installs(=true|false)   # Installs the applications
         kaas init --package-manager=...     # Defines package manager, default being apt
 
@@ -29,23 +28,25 @@ Capabilities:
 
         - kaas env apply         # Propagates my env to their correct locations defined in yaml file
         - kaas env status        # show missing or broken links or files
-        - kaas env commit        # commits dev changes
-        Maybe I will want more customization for this and more parameters
+
+    - kaas commit        # commits changes
 
     - Command to manage my LaTeX files:
-        - Symlink from ~/kaas/LaTeX to my current or specified directory
-        - Update the symlinks?
-        - Remove symlinks
-        Haven't yet determined how I want this to look
-
+        - kaas latex list
+        - kaas latex styles
+        - kaas latex groups
+        - kaas latex templates
+        - kaas latex get
+        - kaas latex template
+        - kaas latex init
+        - kaas latex edit
 
     - Music player as in ~/Music that lets me play music, loop music, play a random song, play random songs on loop until I exit
+
     - Network
         - kaas net status
         - kaas net routes
         - kaas net check HOST
-
-    - MUSIC PLAYER
 
     - Later I want to check the history of what kaas has done
         - kaas history
