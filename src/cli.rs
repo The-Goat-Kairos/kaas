@@ -51,6 +51,16 @@ pub enum Commands {
         action: EnvCommands,
     },
 
+    Commit {
+        /// Commit message
+        #[arg(short, long, default_value = "automated kaas commit")]
+        message: String,
+
+        /// Dry run
+        #[arg(long, default_value_t = false)]
+        dryrun: bool,
+    },
+
     /// Plays music
     Music {
         #[command(subcommand)]
@@ -199,7 +209,6 @@ pub enum LaTeXCommands {
 
     // /// Shows all links to Kaas LaTeX files
     // Status,
-
     /// Open a style file in the configured editor
     Edit {
         /// Style name

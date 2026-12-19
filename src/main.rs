@@ -5,6 +5,7 @@ mod runner;
 mod latex;
 mod config;
 mod context;
+mod commit;
 
 use anyhow::Result;
 use clap::Parser;
@@ -46,6 +47,11 @@ fn main() -> Result<()> {
             EnvCommands::Commit => {
                 println!("kaas env commit");
             }
+        },
+
+        Commands::Commit { message, dryrun } => {
+            let runner = Runner { dryrun };
+            commit::run(&context, &runner, Some(message))?;
         },
 
         Commands::Music { action } => _ = action,
