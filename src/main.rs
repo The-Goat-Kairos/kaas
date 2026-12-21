@@ -1,5 +1,6 @@
 mod cli;
 mod env;
+mod music;
 mod init;
 mod runner;
 mod latex;
@@ -51,9 +52,8 @@ fn main() -> Result<()> {
             commit::run(&context, &runner, Some(message))?;
         },
 
-        Commands::Music { action } => {
-            _ = action;
-            eprintln!("`kaas music` has not been implemented yet.");
+        Commands::Music { repeat, file } => {
+            music::run(&context, repeat, file).expect("Problem running latex music");
         },
 
         Commands::Net { action } => match action {

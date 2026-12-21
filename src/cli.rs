@@ -61,10 +61,28 @@ pub enum Commands {
         dryrun: bool,
     },
 
-    /// Plays music
+    /// Play music
+    ///
+    /// By default picks a random song in the current directory and plays it
+    /// Songs can also be specified by giving a file path
+    ///
+    /// You can repeat songs using the repeat flag in which case, after a song ends, if no song was
+    /// specified it will pick a new random song. If a song was specified, it will play that song
+    /// again.
+    ///
+    /// The command exits succesfully when ctrl+c is pressed. A song can be skipped using q or
+    /// paused/played using space.
     Music {
-        #[command(subcommand)]
-        action: MusicCommands,
+        /// Keep playing music after the current song ends
+        #[arg(long, default_value_t = false)]
+        repeat: bool,
+
+        /// Song to play
+        ///
+        /// If this is a file, this file will attempt to be played.
+        /// If this is a folder, it will pick a random file from that folder
+        #[arg(value_name = "FILE")]
+        file: Option<PathBuf>,
     },
 
     /// Manages network information
@@ -97,11 +115,6 @@ pub enum EnvCommands {
     },
     /// Show the status of environment changes
     Status,
-}
-
-#[derive(Subcommand)]
-pub enum MusicCommands {
-    // kaas music
 }
 
 #[derive(Subcommand)]
