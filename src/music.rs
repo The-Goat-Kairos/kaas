@@ -4,7 +4,7 @@ use std::time::Duration;
 use std::{fs::File, path::Path};
 
 use crossterm::cursor::MoveTo;
-use crossterm::terminal::{Clear, ClearType};
+use crossterm::terminal::{Clear, ClearType, window_size};
 use crossterm::{
     event::{self, Event, KeyCode, KeyModifiers},
     terminal::{disable_raw_mode, enable_raw_mode},
@@ -172,7 +172,8 @@ fn print_metadata(path: &Path) -> Result<()> {
     crossterm::execute!(out, Clear(ClearType::All), MoveTo(0, 0))?;
 
     let playing = format!("Playing: {}", path.display());
-    let line = "=".repeat(playing.len().min(60));
+    let cols = window_size().unwrap().columns;
+    let line = "=".repeat((playing.len() + 2).min(cols as usize));
 
     // Helper so we always do proper \r\n
     macro_rules! w {
@@ -183,7 +184,7 @@ fn print_metadata(path: &Path) -> Result<()> {
     }
 
     w!("{}", line);
-    w!("{}", playing);
+    w!(" {} ", playing);
     w!("{}", line);
     w!("");
 
