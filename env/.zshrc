@@ -109,7 +109,7 @@ source $ZSH/oh-my-zsh.sh
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
 source ~/.zsh_profile
-source ~/.zsh_completion
+#source ~/.zsh_completion
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
@@ -119,11 +119,12 @@ source ~/.zsh_completion
 #[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 #[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-cosmic-ext-window-helper maximize true "app_id='com.system76.CosmicTerm' and not is_maximized"
-if [ $? -ne 0 ]; then
-    clear;
-    return 0;
-fi
+terminal-fixer
+# cosmic-ext-window-helper maximize true "app_id='com.system76.CosmicTerm' and not is_maximized"
+# if [ $? -ne 0 ]; then
+#     clear;
+#     return 0;
+# fi
 
 # opam configuration
 [[ ! -r /home/kairos/.opam/opam-init/init.zsh ]] || source /home/kairos/.opam/opam-init/init.zsh  > /dev/null 2> /dev/null

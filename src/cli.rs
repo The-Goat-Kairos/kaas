@@ -17,7 +17,7 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 pub enum Commands {
-    #[command(hide = true)]
+    #[command(hide = true, hide(true))]
     Completions {
         #[arg(value_enum)]
         shell: clap_complete::Shell,
