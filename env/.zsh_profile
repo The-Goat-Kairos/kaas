@@ -14,7 +14,7 @@ alias ':i'='ghci'
 alias 'today'='date +"%A %d/%m/%Y %H:%M:%S %Z (%:z)"'
 alias 'asciiquarium'='/home/kairos/opt/asciiquarium/asciiquarium'
 alias 'ls'='ls -a --color=auto'
-alias 'ok'='return 0'
+alias 'sl'='ls'
 
 todo() {
     if [[ "$1" == "-e" || "$1" == "--edit" ]]; then
