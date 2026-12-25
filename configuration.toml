@@ -32,6 +32,48 @@ link_name = "~/.zsh_profile"
 mode = "copy"
 
 [[env]]
+target = "env/.zsh_completion"
+link_name = "~/.zsh_completion"
+mode = "copy"
+
+[[env]]
+target = "env/ghci.conf"
+link_name = "~/ghci.conf"
+mode = "copy"
+
+[[env]]
+target = "env/.latexmkrc"
+link_name = "~/.latexmkrc"
+mode = "copy"
+
+
+[[env]]
 target = "env/.config/nvim"
 link_name = "~/.config/nvim"
+mode = "copy"
+
+[[env]]
+target = "env/.config/anipy-cli"
+link_name = "~/.config/anipy-cli"
+mode = "copy"
+
+[[env]]
+target = "env/.config/clangd"
+link_name = "~/.config/clangd"
+mode = "copy"
+
+[[env]]
+target = "env/.config/mpv"
+link_name = "~/.config/mpv"
+mode = "copy"
+
+[[env]]
+target = "env/.config/tmux"
+link_name = "~/.config/tmux"
+mode = "copy"
+
+
+[[env]]
+target = "env/.local/scripts"
+link_name = "~/.local/scripts"
 mode = "copy"
