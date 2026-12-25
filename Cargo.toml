@@ -18,7 +18,9 @@ lofty = "0.26.0"
 rodio = "0.23.0"
 crossterm = "0.29.0"
 rand = "0.10.5"
+clap_complete = "4.6.12"
 
 [build-dependencies]
 clap = { version = "4.6.9", features = ["derive"] }
 clap_mangen = "0.3.4"
+clap_complete = "4.6.12"

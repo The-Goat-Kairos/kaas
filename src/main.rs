@@ -9,7 +9,9 @@ mod context;
 mod commit;
 
 use anyhow::Result;
-use clap::Parser;
+use std::io;
+use clap::{CommandFactory, Parser};
+use clap_complete::generate;
 use cli::{Cli, Commands, EnvCommands, NetCommands};
 
 use crate::{runner::Runner};
@@ -21,6 +23,11 @@ fn main() -> Result<()> {
 
 
     match cli.command {
+        Commands::Completions { shell } => {
+            let mut cmd = cli::Cli::command();
+            generate(shell, &mut cmd, "kaas", &mut io::stdout());
+        },
+
         Commands::Init {
             dirs,
             installs,

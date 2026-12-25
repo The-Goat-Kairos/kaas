@@ -14,8 +14,15 @@ pub struct Cli {
     pub command: Commands,
 }
 
+
 #[derive(Subcommand)]
 pub enum Commands {
+    #[command(hide = true)]
+    Completions {
+        #[arg(value_enum)]
+        shell: clap_complete::Shell,
+    },
+
     /// Initializes your system
     Init {
         /// Create directories ~/projects, ~/opt, ~/testing, ~/.local/bin and ~/.config
@@ -51,6 +58,7 @@ pub enum Commands {
         action: EnvCommands,
     },
 
+    /// git adds and commits this project recursively
     Commit {
         /// Commit message
         #[arg(short, long, default_value = "automated kaas commit")]
@@ -226,3 +234,4 @@ pub enum LaTeXCommands {
         style: String,
     },
 }
+
