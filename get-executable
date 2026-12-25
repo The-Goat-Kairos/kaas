@@ -5,5 +5,5 @@ strip target/release/kaas
 cargo install --path .
 
 rm -r ~/.zsh_completion.d
-mkdir -p ~/.zsh_completion.d
+mkdir ~/.zsh_completion.d
 kaas completions zsh > ~/.zsh_completion.d/_kaas
