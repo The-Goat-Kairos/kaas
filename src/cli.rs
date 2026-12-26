@@ -93,12 +93,6 @@ pub enum Commands {
         file: Option<PathBuf>,
     },
 
-    /// Manages network information
-    Net {
-        #[command(subcommand)]
-        action: NetCommands,
-    },
-
     /// Manages LaTeX and style documents
     Latex {
         #[command(subcommand)]
@@ -123,13 +117,6 @@ pub enum EnvCommands {
     },
     /// Show the status of environment changes
     Status,
-}
-
-#[derive(Subcommand)]
-pub enum NetCommands {
-    Status,
-    Routes,
-    Check,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

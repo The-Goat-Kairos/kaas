@@ -12,7 +12,7 @@ use anyhow::Result;
 use std::io;
 use clap::{CommandFactory, Parser};
 use clap_complete::generate;
-use cli::{Cli, Commands, EnvCommands, NetCommands};
+use cli::{Cli, Commands, EnvCommands};
 
 use crate::{runner::Runner};
 use crate::{context::AppContext};
@@ -61,12 +61,6 @@ fn main() -> Result<()> {
 
         Commands::Music { repeat, file } => {
             music::run(&context, repeat, file).expect("Problem running latex music");
-        },
-
-        Commands::Net { action } => match action {
-            NetCommands::Status => eprintln!("`kaas net status` has not been implemented yet."),
-            NetCommands::Check => eprintln!("`kaas net check` has not been implemented yet."),
-            NetCommands::Routes => eprintln!("`kaas net routes` has not been implemented yet."),
         },
 
         Commands::Latex { action } => {
