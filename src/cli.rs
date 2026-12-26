@@ -100,7 +100,19 @@ pub enum Commands {
     },
 
     /// Gets the action history
-    History,
+    History {
+        /// Show the full history
+        #[arg(short, long)]
+        all: bool,
+
+        /// Open the history file in your editor
+        #[arg(long)]
+        edit: bool,
+
+        /// Clear the history
+        #[arg(long)]
+        clear: bool,
+    },
 }
 
 #[derive(Debug, Clone, ValueEnum)]

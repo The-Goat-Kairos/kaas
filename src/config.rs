@@ -7,6 +7,9 @@ pub struct Config {
     #[serde(default = "default_editor")]
     pub editor: String,
 
+    #[serde(default = "default_history_file")]
+    pub history_file: String,
+
     #[serde(default)]
     pub latex: LatexConfig,
 
@@ -16,6 +19,10 @@ pub struct Config {
 
 fn default_editor() -> String {
     "nvim".into()
+}
+
+fn default_history_file() -> String {
+    "~/.kaashistory".into()
 }
 
 #[derive(Debug, Deserialize)]
